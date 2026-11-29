@@ -17,5 +17,9 @@ class TestConvocatoriaDesdeLasPaginasDelDua(TestConConvocatoria):
                 self.assertEqual((master.accesos, master.ponderacion_nota_media, master.corte),
                                  ({TITULACION: acceso}, peso, corte))
 
+    def test_no_se_pueden_cambiar_los_masteres_de_la_convocatoria(self):
+        with self.assertRaises(TypeError):
+            self.convocatoria.masters["999999"] = self.convocatoria.masters["492700"]
+
     def test_solo_entran_los_masteres_del_catalogo_de_claudia(self):
         self.assertEqual(sorted(self.convocatoria.posibilidades(TITULACION, Decimal("5"))), sorted(CODIGOS_CATALOGO))

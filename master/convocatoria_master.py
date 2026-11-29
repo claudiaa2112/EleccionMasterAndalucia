@@ -36,6 +36,7 @@ class ConvocatoriaMaster:
             self.leer_catalogo(titulacion, catalogo, fichas)
         self.leer_notas_corte(notas_corte)
         self.rechazar_datos_imposibles()
+        self.masters = MappingProxyType(self.masters)
 
     def leer_ficha(self, codigo: str, fichas: Mapping[str, str], accesos: Mapping[str, Acceso]) -> None:
         if codigo not in fichas:
