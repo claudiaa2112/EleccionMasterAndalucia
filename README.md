@@ -45,7 +45,7 @@ ha obtenido del Portal de la Junta de Andalucía.
 ## Qué responde
 
 La clase ConvocatoriaMaster, en [master/convocatoria_master.py](master/convocatoria_master.py),
-es la única fuente de verdad: se crea una sola vez con las fichas, los catálogos de las
+es la única fuente de verdad de los másteres: se crea con las fichas, los catálogos de las
 titulaciones y las notas de corte del DUA, y guarda cada máster una sola vez, por su código.
 Su lógica de negocio es sacar de cada página lo que dice de cada máster, juntarlo por el
 código rechazando los datos imposibles y compararlo con la nota media. Su método
