@@ -118,18 +118,18 @@ class ConvocatoriaMaster:
             return Posibilidad.ENTRA_SEGURO
         if prioridad < master.corte.prioridad.value:
             return Posibilidad.NO_ENTRA
-        if self.puntuacion_minima(codigo, nota_media) >= master.corte.puntuacion:
+        if self._puntuacion_minima(codigo, nota_media) >= master.corte.puntuacion:
             return Posibilidad.ENTRA_SEGURO
-        if self.puntuacion_maxima(codigo, nota_media) >= master.corte.puntuacion:
+        if self._puntuacion_maxima(codigo, nota_media) >= master.corte.puntuacion:
             return Posibilidad.DEPENDE
         return Posibilidad.NO_ENTRA
 
-    def puntuacion_minima(self, codigo: str, nota_media: Decimal) -> Decimal:
+    def _puntuacion_minima(self, codigo: CodigoMaster, nota_media: Decimal) -> Decimal:
         return self._masters[codigo].ponderacion_nota_media * nota_media / PESO_MAXIMO_NOTA_MEDIA
 
-    def puntuacion_maxima(self, codigo: str, nota_media: Decimal) -> Decimal:
+    def _puntuacion_maxima(self, codigo: CodigoMaster, nota_media: Decimal) -> Decimal:
         peso_resto = PESO_MAXIMO_NOTA_MEDIA - self._masters[codigo].ponderacion_nota_media
-        return self.puntuacion_minima(codigo, nota_media) + Decimal(peso_resto * PUNTUACION_MAXIMA) / PESO_MAXIMO_NOTA_MEDIA
+        return self._puntuacion_minima(codigo, nota_media) + Decimal(peso_resto * PUNTUACION_MAXIMA) / PESO_MAXIMO_NOTA_MEDIA
 
     def con_requisito_adicional(self, titulacion: Titulacion) -> list[CodigoMaster]:
         return [codigo for codigo, master in self.masters_que_admiten(titulacion).items()
