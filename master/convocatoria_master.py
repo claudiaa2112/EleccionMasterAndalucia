@@ -18,6 +18,7 @@ MARCA_TODOS_ADMITIDOS = "**"
 CRITERIO_NOTA_MEDIA = "NOTA MEDIA DEL EXPEDIENTE ACADEMICO"
 CRITERIO_IDIOMAS = "CONOCIMIENTO DE IDIOMAS"
 PESO_SIN_NOTA_MEDIA = 0
+PESO_SIN_IDIOMAS = 0
 PESO_MAXIMO_NOTA_MEDIA = 100
 PUNTUACION_MINIMA = 0
 PUNTUACION_MAXIMA = 10
@@ -46,15 +47,15 @@ class ConvocatoriaMaster:
         if codigo not in fichas:
             raise ValueError(f"Falta la ficha del máster {codigo}.")
         peso = PESO_SIN_NOTA_MEDIA
-        puntua_idiomas = False
+        peso_idiomas = PESO_SIN_IDIOMAS
         for fila in filas_de_la_pagina(fichas[codigo]):
             if CRITERIO_NOTA_MEDIA in fila:
                 peso = int(texto_de_la_celda(celdas_de_la_fila(fila)[COLUMNA_BAREMO]))
             if CRITERIO_IDIOMAS in fila:
-                puntua_idiomas = True
+                peso_idiomas = int(texto_de_la_celda(celdas_de_la_fila(fila)[COLUMNA_BAREMO]))
         self._masters[codigo] = Master(accesos=MappingProxyType(accesos),
                                        ponderacion_nota_media=peso,
-                                       puntua_idiomas=puntua_idiomas,
+                                       ponderacion_idiomas=peso_idiomas,
                                        corte=EstadoCorte.SIN_ADJUDICACION)
 
     def _leer_catalogo(self, titulacion: Titulacion, catalogo: str, fichas: Mapping[str, str]) -> None:
@@ -138,4 +139,4 @@ class ConvocatoriaMaster:
                 if master.accesos[titulacion].con_requisito_adicional]
 
     def puntuan_idiomas(self, titulacion: Titulacion) -> list[CodigoMaster]:
-        return [codigo for codigo, master in self.masters_que_admiten(titulacion).items() if master.puntua_idiomas]
+        return [codigo for codigo, master in self.masters_que_admiten(titulacion).items() if master.ponderacion_idiomas > PESO_SIN_IDIOMAS]

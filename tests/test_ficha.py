@@ -13,8 +13,8 @@ class TestPesoDeLaNotaMediaEnLaFicha(TestConConvocatoria):
 
 
 class TestIdiomasEnLaFicha(TestConConvocatoria):
-    def test_si_puntua_los_idiomas_sale_de_la_ficha_del_master(self):
-        casos = (("518302", True), ("493003", True), ("492700", False))
-        for codigo, puntua_idiomas in casos:
+    def test_el_peso_de_los_idiomas_sale_de_la_ficha_o_es_cero(self):
+        casos = (("518302", 10), ("493003", 20), ("492700", 0))
+        for codigo, peso in casos:
             with self.subTest(codigo=codigo):
-                self.assertEqual(self.convocatoria.masters[codigo].puntua_idiomas, puntua_idiomas)
+                self.assertEqual(self.convocatoria.masters[codigo].ponderacion_idiomas, peso)

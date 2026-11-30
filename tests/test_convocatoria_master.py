@@ -109,9 +109,6 @@ class TestPosibilidades(TestConConvocatoria):
     def test_claudia_sabe_en_que_masteres_puede_sumar_su_b2(self):
         self.assertEqual(self.convocatoria.puntuan_idiomas(TITULACION), ["407908", "493003", "518302"])
 
-    def test_no_sale_un_master_que_solo_puntua_la_nota_media(self):
-        self.assertNotIn("492700", self.convocatoria.puntuan_idiomas(TITULACION))
-
     def test_acepta_una_nota_media_en_los_limites(self):
         for nota_media in (Decimal("5"), Decimal("10")):
             with self.subTest(nota_media=nota_media):
