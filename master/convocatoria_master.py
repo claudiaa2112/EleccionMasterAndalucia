@@ -58,19 +58,21 @@ class ConvocatoriaMaster:
                                        corte=EstadoCorte.SIN_ADJUDICACION)
 
     def _leer_catalogo(self, titulacion: Titulacion, catalogo: str, fichas: Mapping[str, str]) -> None:
-        for celdas in map(celdas_de_la_fila, filas_de_la_pagina(catalogo)):
-            if len(celdas) > COLUMNA_PRIORIDAD:
-                codigo = texto_de_la_celda(celdas[COLUMNA_CODIGO])
-                if not FORMA_CODIGO_MASTER.fullmatch(codigo):
-                    raise ValueError("El código del máster debe tener 6 cifras, o una A y 5 cifras.")
-                acceso = Acceso(PrioridadCarrera[texto_de_la_celda(celdas[COLUMNA_PRIORIDAD])], esta_en_rojo(celdas[COLUMNA_PRIORIDAD]))
-                if codigo not in self._masters:
-                    self._leer_ficha(codigo, fichas, {titulacion: acceso})
-                elif titulacion in self._masters[codigo].accesos:
-                    raise ValueError(f"Hay un máster repetido en el catálogo de {titulacion}.")
-                else:
-                    accesos = {**self._masters[codigo].accesos, titulacion: acceso}
-                    self._masters[codigo] = replace(self._masters[codigo], accesos=MappingProxyType(accesos))
+        for fila in filas_de_la_pagina(catalogo):
+            celdas = celdas_de_la_fila(fila)
+            if len(celdas) <= COLUMNA_PRIORIDAD:
+                continue
+            codigo = texto_de_la_celda(celdas[COLUMNA_CODIGO])
+            if not FORMA_CODIGO_MASTER.fullmatch(codigo):
+                raise ValueError("El código del máster debe tener 6 cifras, o una A y 5 cifras.")
+            acceso = Acceso(PrioridadCarrera[texto_de_la_celda(celdas[COLUMNA_PRIORIDAD])], esta_en_rojo(celdas[COLUMNA_PRIORIDAD]))
+            if codigo not in self._masters:
+                self._leer_ficha(codigo, fichas, {titulacion: acceso})
+                continue
+            if titulacion in self._masters[codigo].accesos:
+                raise ValueError(f"Hay un máster repetido en el catálogo de {titulacion}.")
+            accesos = {**self._masters[codigo].accesos, titulacion: acceso}
+            self._masters[codigo] = replace(self._masters[codigo], accesos=MappingProxyType(accesos))
 
     def _leer_notas_corte(self, notas_corte: str) -> None:
         leidos = set()
