@@ -44,10 +44,12 @@ class ConvocatoriaMaster:
     def _leer_ficha(self, codigo: str, fichas: Mapping[str, str], accesos: Mapping[str, Acceso]) -> None:
         if codigo not in fichas:
             raise ValueError(f"Falta la ficha del máster {codigo}.")
-        peso = next((texto_de_la_celda(celdas_de_la_fila(fila)[COLUMNA_BAREMO])
-                     for fila in filas_de_la_pagina(fichas[codigo]) if CRITERIO_NOTA_MEDIA in fila), PESO_SIN_NOTA_MEDIA)
+        peso = PESO_SIN_NOTA_MEDIA
+        for fila in filas_de_la_pagina(fichas[codigo]):
+            if CRITERIO_NOTA_MEDIA in fila:
+                peso = int(texto_de_la_celda(celdas_de_la_fila(fila)[COLUMNA_BAREMO]))
         self._masters[codigo] = Master(accesos=MappingProxyType(accesos),
-                                       ponderacion_nota_media=int(peso),
+                                       ponderacion_nota_media=peso,
                                        corte=EstadoCorte.SIN_ADJUDICACION)
 
     def _leer_catalogo(self, titulacion: str, catalogo: str, fichas: Mapping[str, str]) -> None:
@@ -62,12 +64,15 @@ class ConvocatoriaMaster:
                 elif titulacion in self._masters[codigo].accesos:
                     raise ValueError(f"Hay un máster repetido en el catálogo de {titulacion}.")
                 else:
-                    self._masters[codigo] = replace(self._masters[codigo],
-                                                    accesos=MappingProxyType({**self._masters[codigo].accesos, titulacion: acceso}))
+                    accesos = {**self._masters[codigo].accesos, titulacion: acceso}
+                    self._masters[codigo] = replace(self._masters[codigo], accesos=MappingProxyType(accesos))
 
     def _leer_notas_corte(self, notas_corte: str) -> None:
         leidos = set()
-        for celdas in filter(lambda celdas: len(celdas) > COLUMNA_PRIORIDAD, map(celdas_de_la_fila, filas_de_la_pagina(notas_corte))):
+        for fila in filas_de_la_pagina(notas_corte):
+            celdas = celdas_de_la_fila(fila)
+            if len(celdas) <= COLUMNA_PRIORIDAD:
+                continue
             codigo = texto_de_la_celda(celdas[COLUMNA_CODIGO])
             if codigo not in self._masters:
                 continue
