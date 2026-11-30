@@ -53,7 +53,10 @@ posibilidades recibe una titulación y una nota media y dice, para cada máster 
 titulación, si se entraría seguro, si depende de cómo valore la comisión el resto de
 méritos, si no se entraría ni con la máxima valoración o si no se puede saber porque el
 máster no se adjudicó. Su método con_requisito_adicional dice en cuáles esa prioridad solo
-vale si se cumple un requisito adicional, que hay que mirar en la ficha. Leer el HTML de las
+vale si se cumple un requisito adicional, que hay que mirar en la ficha. Su método
+puntuan_idiomas dice en cuáles puntúa el conocimiento de idiomas, es decir, en cuáles un
+certificado como el B2 puede sumar; cuánto suma no se puede calcular, porque las fichas no
+lo dicen. Leer el HTML de las
 páginas no es lógica de negocio y está aparte, en [master/tablas_html.py](master/tablas_html.py).
 En el servicio web que se desplegará más adelante, será lo que responda cuando alguien
 indique su titulación y su nota media.

@@ -20,4 +20,5 @@ class Acceso:
 class Master:
     accesos: MappingProxyType[Titulacion, Acceso]
     ponderacion_nota_media: int
+    puntua_idiomas: bool
     corte: CorteNumerico | EstadoCorte
