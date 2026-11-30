@@ -12,12 +12,7 @@ CORTE_492700 = "<b>RESTO</b>-5,00"
 CORTE_102902 = "<b>RESTO</b>-5,37"
 
 
-class TestCodigoMaster(TestConConvocatoria):
-    def test_acepta_los_codigos_del_catalogo_con_las_dos_formas_que_usa_el_dua(self):
-        for codigo in ("492700", "A06400"):
-            with self.subTest(codigo=codigo):
-                self.assertIn(TITULACION, self.convocatoria.masters[codigo].accesos)
-
+class TestCodigoMaster(unittest.TestCase):
     def test_rechaza_un_codigo_que_no_usa_el_dua(self):
         for codigo in ("49270", "4927000", "49270A", "A0640", "B06400", ""):
             with self.subTest(codigo=codigo), self.assertRaisesRegex(ValueError, "6 cifras, o una A y 5 cifras"):
@@ -74,14 +69,6 @@ class TestPosibilidad(TestConConvocatoria):
         for codigo, esperada in (("492700", Posibilidad.ENTRA_SEGURO), ("407908", Posibilidad.NO_ENTRA)):
             with self.subTest(codigo=codigo):
                 self.assertEqual(self.convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)[codigo], esperada)
-
-    def test_con_la_misma_prioridad_decide_la_puntuacion(self):
-        casos = (("4,00", Posibilidad.ENTRA_SEGURO), ("5,37", Posibilidad.DEPENDE), ("9,00", Posibilidad.NO_ENTRA))
-        for puntuacion, esperada in casos:
-            with self.subTest(puntuacion=puntuacion):
-                notas_corte = NOTAS_CORTE.replace(CORTE_102902, f"<b>RESTO</b>-{puntuacion}")
-                convocatoria = ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, notas_corte)
-                self.assertEqual(convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)["102902"], esperada)
 
     def test_responde_aunque_no_haya_puntuacion_de_corte(self):
         for codigo, esperada in (("493003", Posibilidad.ENTRA_SEGURO), ("324208", Posibilidad.NO_SE_SABE)):

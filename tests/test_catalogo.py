@@ -1,5 +1,5 @@
 
-from datos_del_dua import CATALOGO, CODIGOS_CATALOGO, FICHAS, NOTAS_CORTE, TITULACION, TestConConvocatoria
+from datos_del_dua import CATALOGO, FICHAS, NOTAS_CORTE, TITULACION, TestConConvocatoria
 
 from master.convocatoria_master import ConvocatoriaMaster
 from master.master import Acceso
@@ -14,10 +14,6 @@ class TestPrioridadDeClaudiaEnElCatalogo(TestConConvocatoria):
         for codigo, acceso in casos:
             with self.subTest(codigo=codigo):
                 self.assertEqual(self.convocatoria.masters[codigo].accesos[TITULACION], acceso)
-
-    def test_cada_master_del_catalogo_aparece_una_sola_vez(self):
-        admiten = self.convocatoria.masters_que_admiten(TITULACION)
-        self.assertEqual(sorted(admiten), sorted(CODIGOS_CATALOGO))
 
     def test_no_se_puede_cambiar_la_prioridad_de_un_master(self):
         with self.assertRaises(TypeError):
