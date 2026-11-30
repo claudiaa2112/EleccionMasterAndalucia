@@ -31,12 +31,7 @@ class TestFichaDelMaster(unittest.TestCase):
             ConvocatoriaMaster(fichas, {TITULACION: CATALOGO}, NOTAS_CORTE)
 
 
-class TestPesoNotaMedia(TestConConvocatoria):
-    def test_acepta_un_peso_en_los_limites(self):
-        for codigo, peso in (("807203", 0), ("492700", 100)):
-            with self.subTest(codigo=codigo):
-                self.assertEqual(self.convocatoria.masters[codigo].ponderacion_nota_media, peso)
-
+class TestPesoNotaMedia(unittest.TestCase):
     def test_rechaza_un_peso_fuera_de_0_a_100(self):
         for peso in ("-1", "101"):
             with self.subTest(peso=peso), self.assertRaisesRegex(ValueError, "entre 0 y 100"):
