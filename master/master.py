@@ -5,6 +5,8 @@ from enum import Enum
 from .corte import CorteNumerico
 from .prioridad_carreras import PrioridadCarrera
 
+Titulacion = str
+
 class EstadoCorte(Enum):
     TODOS_ADMITIDOS = "TODOS_ADMITIDOS"
     SIN_ADJUDICACION = "SIN_ADJUDICACION"
@@ -16,6 +18,6 @@ class Acceso:
 
 @dataclass(frozen=True)
 class Master:
-    accesos: MappingProxyType[str, Acceso]
+    accesos: MappingProxyType[Titulacion, Acceso]
     ponderacion_nota_media: int
     corte: CorteNumerico | EstadoCorte

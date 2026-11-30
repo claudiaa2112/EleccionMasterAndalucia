@@ -72,7 +72,7 @@ class TestPosibilidad(TestConConvocatoria):
     def test_la_prioridad_decide_antes_que_la_puntuacion(self):
         for codigo, esperada in (("492700", Posibilidad.ENTRA_SEGURO), ("407908", Posibilidad.NO_ENTRA)):
             with self.subTest(codigo=codigo):
-                self.assertEqual(self.convocatoria.posibilidad(codigo, TITULACION, NOTA_MEDIA_CLAUDIA), esperada)
+                self.assertEqual(self.convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)[codigo], esperada)
 
     def test_con_la_misma_prioridad_decide_la_puntuacion(self):
         casos = (("4,00", Posibilidad.ENTRA_SEGURO), ("5,37", Posibilidad.DEPENDE), ("9,00", Posibilidad.NO_ENTRA))
@@ -80,12 +80,12 @@ class TestPosibilidad(TestConConvocatoria):
             with self.subTest(puntuacion=puntuacion):
                 notas_corte = NOTAS_CORTE.replace(CORTE_102902, f"<b>RESTO</b>-{puntuacion}")
                 convocatoria = ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, notas_corte)
-                self.assertEqual(convocatoria.posibilidad("102902", TITULACION, NOTA_MEDIA_CLAUDIA), esperada)
+                self.assertEqual(convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)["102902"], esperada)
 
     def test_responde_aunque_no_haya_puntuacion_de_corte(self):
         for codigo, esperada in (("493003", Posibilidad.ENTRA_SEGURO), ("324208", Posibilidad.NO_SE_SABE)):
             with self.subTest(codigo=codigo):
-                self.assertEqual(self.convocatoria.posibilidad(codigo, TITULACION, NOTA_MEDIA_CLAUDIA), esperada)
+                self.assertEqual(self.convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)[codigo], esperada)
 
 
 class TestPosibilidades(TestConConvocatoria):

@@ -5,7 +5,7 @@ from decimal import Decimal
 from types import MappingProxyType
 
 from .corte import CorteNumerico
-from .master import Acceso, EstadoCorte, Master
+from .master import Acceso, EstadoCorte, Master, Titulacion
 from .posibilidad import Posibilidad
 from .prioridad_carreras import PrioridadCarrera
 from .tablas_html import celdas_de_la_fila, esta_en_rojo, filas_de_la_pagina, texto_de_la_celda
@@ -30,7 +30,7 @@ POSIBILIDAD_POR_ESTADO = {
 
 
 class ConvocatoriaMaster:
-    def __init__(self, fichas: Mapping[str, str], catalogos: Mapping[str, str], notas_corte: str):
+    def __init__(self, fichas: Mapping[str, str], catalogos: Mapping[Titulacion, str], notas_corte: str):
         self._masters: dict[CodigoMaster, Master] = {}
         for titulacion, catalogo in catalogos.items():
             self._leer_catalogo(titulacion, catalogo, fichas)
@@ -41,7 +41,7 @@ class ConvocatoriaMaster:
     def masters(self) -> Mapping[CodigoMaster, Master]:
         return MappingProxyType(self._masters)
 
-    def _leer_ficha(self, codigo: str, fichas: Mapping[str, str], accesos: Mapping[str, Acceso]) -> None:
+    def _leer_ficha(self, codigo: str, fichas: Mapping[str, str], accesos: Mapping[Titulacion, Acceso]) -> None:
         if codigo not in fichas:
             raise ValueError(f"Falta la ficha del máster {codigo}.")
         peso = PESO_SIN_NOTA_MEDIA
@@ -52,7 +52,7 @@ class ConvocatoriaMaster:
                                        ponderacion_nota_media=peso,
                                        corte=EstadoCorte.SIN_ADJUDICACION)
 
-    def _leer_catalogo(self, titulacion: str, catalogo: str, fichas: Mapping[str, str]) -> None:
+    def _leer_catalogo(self, titulacion: Titulacion, catalogo: str, fichas: Mapping[str, str]) -> None:
         for celdas in map(celdas_de_la_fila, filas_de_la_pagina(catalogo)):
             if len(celdas) > COLUMNA_PRIORIDAD:
                 codigo = texto_de_la_celda(celdas[COLUMNA_CODIGO])
@@ -92,22 +92,23 @@ class ConvocatoriaMaster:
                    for master in self._masters.values() if isinstance(master.corte, CorteNumerico)):
             raise ValueError(f"La puntuación del último admitido debe estar entre {PUNTUACION_MINIMA} y {PUNTUACION_MAXIMA}.")
 
-    def posibilidades(self, titulacion: str, nota_media: Decimal) -> dict[CodigoMaster, Posibilidad]:
-        return {codigo: self.posibilidad(codigo, titulacion, nota_media) for codigo in self.masters_que_admiten(titulacion)}
+    def posibilidades(self, titulacion: Titulacion, nota_media: Decimal) -> dict[CodigoMaster, Posibilidad]:
+        return {codigo: self._posibilidad(codigo, master.accesos[titulacion], nota_media)
+                for codigo, master in self.masters_que_admiten(titulacion).items()}
 
-    def masters_que_admiten(self, titulacion: str) -> dict[CodigoMaster, Master]:
+    def masters_que_admiten(self, titulacion: Titulacion) -> dict[CodigoMaster, Master]:
         masters = {codigo: master for codigo, master in self._masters.items() if titulacion in master.accesos}
         if not masters:
             raise ValueError(f"No hay catálogo de la titulación {titulacion}.")
         return masters
 
-    def posibilidad(self, codigo: CodigoMaster, titulacion: str, nota_media: Decimal) -> Posibilidad:
+    def _posibilidad(self, codigo: CodigoMaster, acceso: Acceso, nota_media: Decimal) -> Posibilidad:
         if nota_media < NOTA_MEDIA_MINIMA or nota_media > PUNTUACION_MAXIMA:
             raise ValueError(f"La nota media debe estar entre {NOTA_MEDIA_MINIMA} y {PUNTUACION_MAXIMA}.")
         master = self._masters[codigo]
         if isinstance(master.corte, EstadoCorte):
             return POSIBILIDAD_POR_ESTADO[master.corte]
-        prioridad = master.accesos[titulacion].prioridad.value
+        prioridad = acceso.prioridad.value
         if prioridad > master.corte.prioridad.value:
             return Posibilidad.ENTRA_SEGURO
         if prioridad < master.corte.prioridad.value:
@@ -125,6 +126,6 @@ class ConvocatoriaMaster:
         peso_resto = PESO_MAXIMO_NOTA_MEDIA - self._masters[codigo].ponderacion_nota_media
         return self.puntuacion_minima(codigo, nota_media) + Decimal(peso_resto * PUNTUACION_MAXIMA) / PESO_MAXIMO_NOTA_MEDIA
 
-    def con_requisito_adicional(self, titulacion: str) -> list[CodigoMaster]:
+    def con_requisito_adicional(self, titulacion: Titulacion) -> list[CodigoMaster]:
         return [codigo for codigo, master in self.masters_que_admiten(titulacion).items()
                 if master.accesos[titulacion].con_requisito_adicional]
