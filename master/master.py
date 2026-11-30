@@ -5,6 +5,7 @@ from enum import Enum
 from .corte import CorteNumerico
 from .prioridad_carreras import PrioridadCarrera
 
+CodigoMaster = str
 Titulacion = str
 
 class EstadoCorte(Enum):

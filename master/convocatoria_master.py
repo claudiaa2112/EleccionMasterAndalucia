@@ -5,12 +5,11 @@ from decimal import Decimal
 from types import MappingProxyType
 
 from .corte import CorteNumerico
-from .master import Acceso, EstadoCorte, Master, Titulacion
+from .master import Acceso, CodigoMaster, EstadoCorte, Master, Titulacion
 from .posibilidad import Posibilidad
 from .prioridad_carreras import PrioridadCarrera
 from .tablas_html import celdas_de_la_fila, esta_en_rojo, filas_de_la_pagina, texto_de_la_celda
 
-CodigoMaster = str
 FORMA_CODIGO_MASTER = re.compile(r"\d{6}|A\d{5}")
 NOTA_MEDIA_MINIMA = 5
 SIN_ADJUDICAR = "AÚN SIN ADJ."
@@ -32,7 +31,7 @@ POSIBILIDAD_POR_ESTADO = {
 
 
 class ConvocatoriaMaster:
-    def __init__(self, fichas: Mapping[str, str], catalogos: Mapping[Titulacion, str], notas_corte: str):
+    def __init__(self, fichas: Mapping[CodigoMaster, str], catalogos: Mapping[Titulacion, str], notas_corte: str):
         self._masters: dict[CodigoMaster, Master] = {}
         for titulacion, catalogo in catalogos.items():
             self._leer_catalogo(titulacion, catalogo, fichas)
@@ -43,7 +42,7 @@ class ConvocatoriaMaster:
     def masters(self) -> Mapping[CodigoMaster, Master]:
         return MappingProxyType(self._masters)
 
-    def _leer_ficha(self, codigo: str, fichas: Mapping[str, str], accesos: Mapping[Titulacion, Acceso]) -> None:
+    def _leer_ficha(self, codigo: CodigoMaster, fichas: Mapping[CodigoMaster, str], accesos: Mapping[Titulacion, Acceso]) -> None:
         if codigo not in fichas:
             raise ValueError(f"Falta la ficha del máster {codigo}.")
         peso = PESO_SIN_NOTA_MEDIA
@@ -58,7 +57,7 @@ class ConvocatoriaMaster:
                                        ponderacion_idiomas=peso_idiomas,
                                        corte=EstadoCorte.SIN_ADJUDICACION)
 
-    def _leer_catalogo(self, titulacion: Titulacion, catalogo: str, fichas: Mapping[str, str]) -> None:
+    def _leer_catalogo(self, titulacion: Titulacion, catalogo: str, fichas: Mapping[CodigoMaster, str]) -> None:
         for fila in filas_de_la_pagina(catalogo):
             celdas = celdas_de_la_fila(fila)
             if len(celdas) <= COLUMNA_PRIORIDAD:
