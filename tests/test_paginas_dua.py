@@ -21,5 +21,9 @@ class TestConvocatoriaDesdeLasPaginasDelDua(TestConConvocatoria):
         with self.assertRaises(TypeError):
             self.convocatoria.masters["999999"] = self.convocatoria.masters["492700"]
 
+    def test_no_se_puede_sustituir_el_mapa_de_masters(self):
+        with self.assertRaises(AttributeError):
+            self.convocatoria.masters = {}
+
     def test_solo_entran_los_masteres_del_catalogo_de_claudia(self):
         self.assertEqual(sorted(self.convocatoria.posibilidades(TITULACION, Decimal("5"))), sorted(CODIGOS_CATALOGO))
