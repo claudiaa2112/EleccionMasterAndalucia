@@ -48,7 +48,8 @@ La clase ConvocatoriaMaster, en [master/convocatoria_master.py](master/convocato
 es la única fuente de verdad de los másteres: se crea con las fichas, los catálogos de las
 titulaciones y las notas de corte del DUA, y guarda cada máster una sola vez, por su código.
 Su lógica de negocio es sacar de cada página lo que dice de cada máster, juntarlo por el
-código rechazando los datos imposibles y compararlo con la nota media. Su método
+código rechazando los datos imposibles y responder a partir de cada máster, que calcula la
+puntuación mínima y máxima de quien pregunta y la compara con la del último admitido. Su método
 posibilidades recibe una titulación y una nota media y dice, para cada máster que admite esa
 titulación, si se entraría seguro, si depende de cómo valore la comisión el resto de
 méritos, si no se entraría ni con la máxima valoración o si no se puede saber porque el

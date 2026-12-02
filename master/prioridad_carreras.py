@@ -1,6 +1,6 @@
-from enum import Enum, auto
+from enum import IntEnum, auto
 
-class PrioridadCarrera(Enum):
+class PrioridadCarrera(IntEnum):
     RESTO = auto()
     BAJA = auto()
     MEDIA = auto()

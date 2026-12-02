@@ -22,10 +22,6 @@ PUNTUACION_MINIMA = 0
 COLUMNA_CODIGO = 0
 COLUMNA_BAREMO = 1
 COLUMNA_PRIORIDAD = 3
-POSIBILIDAD_POR_ESTADO = {
-    EstadoCorte.TODOS_ADMITIDOS: Posibilidad.ENTRA_SEGURO,
-    EstadoCorte.SIN_ADJUDICACION: Posibilidad.NO_SE_SABE,
-}
 
 
 class ConvocatoriaMaster:
@@ -98,7 +94,9 @@ class ConvocatoriaMaster:
             raise ValueError(f"La puntuación del último admitido debe estar entre {PUNTUACION_MINIMA} y {PUNTUACION_MAXIMA}.")
 
     def posibilidades(self, titulacion: Titulacion, nota_media: Decimal) -> dict[CodigoMaster, Posibilidad]:
-        return {codigo: self._posibilidad(codigo, master.accesos[titulacion], nota_media)
+        if nota_media < NOTA_MEDIA_MINIMA or nota_media > PUNTUACION_MAXIMA:
+            raise ValueError(f"La nota media debe estar entre {NOTA_MEDIA_MINIMA} y {PUNTUACION_MAXIMA}.")
+        return {codigo: master.posibilidad(master.accesos[titulacion].prioridad, nota_media)
                 for codigo, master in self.masters_que_admiten(titulacion).items()}
 
     def masters_que_admiten(self, titulacion: Titulacion) -> dict[CodigoMaster, Master]:
@@ -106,23 +104,6 @@ class ConvocatoriaMaster:
         if not masters:
             raise ValueError(f"No hay catálogo de la titulación {titulacion}.")
         return masters
-
-    def _posibilidad(self, codigo: CodigoMaster, acceso: Acceso, nota_media: Decimal) -> Posibilidad:
-        if nota_media < NOTA_MEDIA_MINIMA or nota_media > PUNTUACION_MAXIMA:
-            raise ValueError(f"La nota media debe estar entre {NOTA_MEDIA_MINIMA} y {PUNTUACION_MAXIMA}.")
-        master = self._masters[codigo]
-        if isinstance(master.corte, EstadoCorte):
-            return POSIBILIDAD_POR_ESTADO[master.corte]
-        prioridad = acceso.prioridad.value
-        if prioridad > master.corte.prioridad.value:
-            return Posibilidad.ENTRA_SEGURO
-        if prioridad < master.corte.prioridad.value:
-            return Posibilidad.NO_ENTRA
-        if master.puntuacion_minima(nota_media) >= master.corte.puntuacion:
-            return Posibilidad.ENTRA_SEGURO
-        if master.puntuacion_maxima(nota_media) >= master.corte.puntuacion:
-            return Posibilidad.DEPENDE
-        return Posibilidad.NO_ENTRA
 
     def con_requisito_adicional(self, titulacion: Titulacion) -> list[CodigoMaster]:
         return [codigo for codigo, master in self.masters_que_admiten(titulacion).items()

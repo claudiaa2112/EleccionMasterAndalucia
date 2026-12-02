@@ -9,7 +9,6 @@ from master.posibilidad import Posibilidad
 FICHA_492700 = FICHAS["492700"]
 PESO_492700 = '<td class="text-right">100</td>'
 CORTE_492700 = "<b>RESTO</b>-5,00"
-CORTE_102902 = "<b>RESTO</b>-5,37"
 
 
 class TestCodigoMaster(unittest.TestCase):
@@ -44,18 +43,6 @@ class TestPuntuacionCorte(unittest.TestCase):
     def test_rechaza_una_puntuacion_por_encima_de_10(self):
         with self.assertRaisesRegex(ValueError, "entre 0 y 10"):
             ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, NOTAS_CORTE.replace(CORTE_492700, "<b>RESTO</b>-10,01"))
-
-
-class TestPosibilidad(TestConConvocatoria):
-    def test_la_prioridad_decide_antes_que_la_puntuacion(self):
-        for codigo, esperada in (("492700", Posibilidad.ENTRA_SEGURO), ("407908", Posibilidad.NO_ENTRA)):
-            with self.subTest(codigo=codigo):
-                self.assertEqual(self.convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)[codigo], esperada)
-
-    def test_responde_aunque_no_haya_puntuacion_de_corte(self):
-        for codigo, esperada in (("493003", Posibilidad.ENTRA_SEGURO), ("324208", Posibilidad.NO_SE_SABE)):
-            with self.subTest(codigo=codigo):
-                self.assertEqual(self.convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)[codigo], esperada)
 
 
 class TestPosibilidades(TestConConvocatoria):
