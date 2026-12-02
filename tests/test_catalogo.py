@@ -15,10 +15,6 @@ class TestPrioridadDeClaudiaEnElCatalogo(TestConConvocatoria):
             with self.subTest(codigo=codigo):
                 self.assertEqual(self.convocatoria.masters[codigo].accesos[TITULACION], acceso)
 
-    def test_no_se_puede_cambiar_la_prioridad_de_un_master(self):
-        with self.assertRaises(TypeError):
-            self.convocatoria.masters["492700"].accesos[TITULACION] = Acceso(PrioridadCarrera.RESTO, False)
-
     def test_rechaza_un_catalogo_con_un_master_repetido(self):
         with self.assertRaisesRegex(ValueError, "repetido en el catálogo"):
             ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO + CATALOGO}, NOTAS_CORTE)

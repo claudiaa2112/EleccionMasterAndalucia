@@ -4,7 +4,9 @@ from decimal import Decimal
 from datos_del_dua import CATALOGO, CODIGOS_CATALOGO, FICHAS, NOTA_MEDIA_CLAUDIA, NOTAS_CORTE, TITULACION, TestConConvocatoria
 
 from master.convocatoria_master import ConvocatoriaMaster
+from master.corte import CorteNumerico
 from master.posibilidad import Posibilidad
+from master.prioridad_carreras import PrioridadCarrera
 
 FICHA_492700 = FICHAS["492700"]
 PESO_492700 = '<td class="text-right">100</td>'
@@ -35,10 +37,11 @@ class TestPesoNotaMedia(unittest.TestCase):
 
 class TestPuntuacionCorte(unittest.TestCase):
     def test_acepta_una_puntuacion_en_los_limites(self):
-        for puntuacion in ("0,00", "10,00"):
-            with self.subTest(puntuacion=puntuacion):
-                notas_corte = NOTAS_CORTE.replace(CORTE_492700, f"<b>RESTO</b>-{puntuacion}")
-                self.assertIn("492700", ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, notas_corte).masters)
+        for texto, puntuacion in (("0,00", Decimal("0")), ("10,00", Decimal("10"))):
+            with self.subTest(puntuacion=texto):
+                notas_corte = NOTAS_CORTE.replace(CORTE_492700, f"<b>RESTO</b>-{texto}")
+                convocatoria = ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, notas_corte)
+                self.assertEqual(convocatoria.masters["492700"].corte, CorteNumerico(PrioridadCarrera.RESTO, puntuacion))
 
     def test_rechaza_una_puntuacion_por_encima_de_10(self):
         with self.assertRaisesRegex(ValueError, "entre 0 y 10"):
