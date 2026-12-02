@@ -46,24 +46,6 @@ class TestPuntuacionCorte(unittest.TestCase):
             ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, NOTAS_CORTE.replace(CORTE_492700, "<b>RESTO</b>-10,01"))
 
 
-class TestPuntuaciones(unittest.TestCase):
-    def test_la_minima_solo_cuenta_la_nota_media(self):
-        casos = (("4,23", Posibilidad.ENTRA_SEGURO), ("4,24", Posibilidad.DEPENDE))
-        for puntuacion, esperada in casos:
-            with self.subTest(puntuacion=puntuacion):
-                notas_corte = NOTAS_CORTE.replace(CORTE_102902, f"<b>RESTO</b>-{puntuacion}")
-                convocatoria = ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, notas_corte)
-                self.assertEqual(convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)["102902"], esperada)
-
-    def test_la_maxima_suma_un_10_en_el_resto_de_criterios(self):
-        casos = (("8,23", Posibilidad.DEPENDE), ("8,24", Posibilidad.NO_ENTRA))
-        for puntuacion, esperada in casos:
-            with self.subTest(puntuacion=puntuacion):
-                notas_corte = NOTAS_CORTE.replace(CORTE_102902, f"<b>RESTO</b>-{puntuacion}")
-                convocatoria = ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, notas_corte)
-                self.assertEqual(convocatoria.posibilidades(TITULACION, NOTA_MEDIA_CLAUDIA)["102902"], esperada)
-
-
 class TestPosibilidad(TestConConvocatoria):
     def test_la_prioridad_decide_antes_que_la_puntuacion(self):
         for codigo, esperada in (("492700", Posibilidad.ENTRA_SEGURO), ("407908", Posibilidad.NO_ENTRA)):

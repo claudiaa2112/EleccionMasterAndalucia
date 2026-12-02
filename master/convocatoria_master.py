@@ -5,7 +5,7 @@ from decimal import Decimal
 from types import MappingProxyType
 
 from .corte import CorteNumerico
-from .master import Acceso, CodigoMaster, EstadoCorte, Master, Titulacion
+from .master import PESO_MAXIMO_NOTA_MEDIA, PUNTUACION_MAXIMA, Acceso, CodigoMaster, EstadoCorte, Master, Titulacion
 from .posibilidad import Posibilidad
 from .prioridad_carreras import PrioridadCarrera
 from .tablas_html import celdas_de_la_fila, esta_en_rojo, filas_de_la_pagina, texto_de_la_celda
@@ -18,9 +18,7 @@ CRITERIO_NOTA_MEDIA = "NOTA MEDIA DEL EXPEDIENTE ACADEMICO"
 CRITERIO_IDIOMAS = "CONOCIMIENTO DE IDIOMAS"
 PESO_SIN_NOTA_MEDIA = 0
 PESO_SIN_IDIOMAS = 0
-PESO_MAXIMO_NOTA_MEDIA = 100
 PUNTUACION_MINIMA = 0
-PUNTUACION_MAXIMA = 10
 COLUMNA_CODIGO = 0
 COLUMNA_BAREMO = 1
 COLUMNA_PRIORIDAD = 3
@@ -120,18 +118,11 @@ class ConvocatoriaMaster:
             return Posibilidad.ENTRA_SEGURO
         if prioridad < master.corte.prioridad.value:
             return Posibilidad.NO_ENTRA
-        if self._puntuacion_minima(codigo, nota_media) >= master.corte.puntuacion:
+        if master.puntuacion_minima(nota_media) >= master.corte.puntuacion:
             return Posibilidad.ENTRA_SEGURO
-        if self._puntuacion_maxima(codigo, nota_media) >= master.corte.puntuacion:
+        if master.puntuacion_maxima(nota_media) >= master.corte.puntuacion:
             return Posibilidad.DEPENDE
         return Posibilidad.NO_ENTRA
-
-    def _puntuacion_minima(self, codigo: CodigoMaster, nota_media: Decimal) -> Decimal:
-        return self._masters[codigo].ponderacion_nota_media * nota_media / PESO_MAXIMO_NOTA_MEDIA
-
-    def _puntuacion_maxima(self, codigo: CodigoMaster, nota_media: Decimal) -> Decimal:
-        peso_resto = PESO_MAXIMO_NOTA_MEDIA - self._masters[codigo].ponderacion_nota_media
-        return self._puntuacion_minima(codigo, nota_media) + Decimal(peso_resto * PUNTUACION_MAXIMA) / PESO_MAXIMO_NOTA_MEDIA
 
     def con_requisito_adicional(self, titulacion: Titulacion) -> list[CodigoMaster]:
         return [codigo for codigo, master in self.masters_que_admiten(titulacion).items()
