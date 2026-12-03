@@ -92,10 +92,10 @@ class ConvocatoriaMaster:
             self._masters[codigo] = replace(self._masters[codigo], corte=corte)
 
     def posibilidades(self, titulacion: Titulacion, nota_media: Decimal) -> dict[CodigoMaster, Posibilidad]:
+        masters = self.masters_que_admiten(titulacion)
         if nota_media < NOTA_MEDIA_MINIMA or nota_media > PUNTUACION_MAXIMA:
             raise ValueError(f"La nota media debe estar entre {NOTA_MEDIA_MINIMA} y {PUNTUACION_MAXIMA}.")
-        return {codigo: master.posibilidad(titulacion, nota_media)
-                for codigo, master in self.masters_que_admiten(titulacion).items()}
+        return {codigo: master.posibilidad(titulacion, nota_media) for codigo, master in masters.items()}
 
     def masters_que_admiten(self, titulacion: Titulacion) -> dict[CodigoMaster, Master]:
         masters = {codigo: master for codigo, master in self._masters.items() if master.admite(titulacion)}
