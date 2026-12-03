@@ -30,7 +30,6 @@ class ConvocatoriaMaster:
         for titulacion, catalogo in catalogos.items():
             self._leer_catalogo(titulacion, catalogo, fichas)
         self._leer_notas_corte(notas_corte)
-        self._rechazar_datos_imposibles()
 
     @property
     def masters(self) -> Mapping[CodigoMaster, Master]:
@@ -46,6 +45,8 @@ class ConvocatoriaMaster:
                 peso = int(texto_de_la_celda(celdas_de_la_fila(fila)[COLUMNA_BAREMO]))
             if CRITERIO_IDIOMAS in fila:
                 peso_idiomas = int(texto_de_la_celda(celdas_de_la_fila(fila)[COLUMNA_BAREMO]))
+        if not PESO_SIN_NOTA_MEDIA <= peso <= PESO_MAXIMO_NOTA_MEDIA:
+            raise ValueError(f"El peso de la nota media del máster {codigo} debe estar entre {PESO_SIN_NOTA_MEDIA} y {PESO_MAXIMO_NOTA_MEDIA}.")
         self._masters[codigo] = Master(accesos=MappingProxyType(accesos),
                                        ponderacion_nota_media=peso,
                                        ponderacion_idiomas=peso_idiomas,
@@ -81,17 +82,15 @@ class ConvocatoriaMaster:
                 raise ValueError("Hay un máster repetido en las notas de corte.")
             leidos.add(codigo)
             prioridad, puntuacion = texto_de_la_celda(celdas[COLUMNA_PRIORIDAD]).split("-")
-            if prioridad != SIN_ADJUDICAR:
-                self._masters[codigo] = replace(self._masters[codigo], corte=(
-                    EstadoCorte.TODOS_ADMITIDOS if puntuacion.startswith(MARCA_TODOS_ADMITIDOS)
-                    else CorteNumerico(PrioridadCarrera[prioridad], Decimal(puntuacion.replace(",", ".")))))
-
-    def _rechazar_datos_imposibles(self) -> None:
-        if not all(PESO_SIN_NOTA_MEDIA <= master.ponderacion_nota_media <= PESO_MAXIMO_NOTA_MEDIA for master in self._masters.values()):
-            raise ValueError(f"El peso de la nota media debe estar entre {PESO_SIN_NOTA_MEDIA} y {PESO_MAXIMO_NOTA_MEDIA}.")
-        if not all(PUNTUACION_MINIMA <= master.corte.puntuacion <= PUNTUACION_MAXIMA
-                   for master in self._masters.values() if isinstance(master.corte, CorteNumerico)):
-            raise ValueError(f"La puntuación del último admitido debe estar entre {PUNTUACION_MINIMA} y {PUNTUACION_MAXIMA}.")
+            if prioridad == SIN_ADJUDICAR:
+                continue
+            if puntuacion.startswith(MARCA_TODOS_ADMITIDOS):
+                corte = EstadoCorte.TODOS_ADMITIDOS
+            else:
+                corte = CorteNumerico(PrioridadCarrera[prioridad], Decimal(puntuacion.replace(",", ".")))
+                if not PUNTUACION_MINIMA <= corte.puntuacion <= PUNTUACION_MAXIMA:
+                    raise ValueError(f"La puntuación del último admitido del máster {codigo} debe estar entre {PUNTUACION_MINIMA} y {PUNTUACION_MAXIMA}.")
+            self._masters[codigo] = replace(self._masters[codigo], corte=corte)
 
     def posibilidades(self, titulacion: Titulacion, nota_media: Decimal) -> dict[CodigoMaster, Posibilidad]:
         if nota_media < NOTA_MEDIA_MINIMA or nota_media > PUNTUACION_MAXIMA:
