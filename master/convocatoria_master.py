@@ -5,7 +5,7 @@ from decimal import Decimal
 from types import MappingProxyType
 
 from .corte import CorteNumerico
-from .master import PESO_MAXIMO_NOTA_MEDIA, PUNTUACION_MAXIMA, Acceso, CodigoMaster, EstadoCorte, Master, Titulacion
+from .master import PESO_MAXIMO_NOTA_MEDIA, PESO_SIN_IDIOMAS, PUNTUACION_MAXIMA, Acceso, CodigoMaster, EstadoCorte, Master, Titulacion
 from .posibilidad import Posibilidad
 from .prioridad_carreras import PrioridadCarrera
 from .tablas_html import celdas_de_la_fila, esta_en_rojo, filas_de_la_pagina, texto_de_la_celda
@@ -17,7 +17,6 @@ MARCA_TODOS_ADMITIDOS = "**"
 CRITERIO_NOTA_MEDIA = "NOTA MEDIA DEL EXPEDIENTE ACADEMICO"
 CRITERIO_IDIOMAS = "CONOCIMIENTO DE IDIOMAS"
 PESO_SIN_NOTA_MEDIA = 0
-PESO_SIN_IDIOMAS = 0
 PUNTUACION_MINIMA = 0
 COLUMNA_CODIGO = 0
 COLUMNA_BAREMO = 1
@@ -64,7 +63,7 @@ class ConvocatoriaMaster:
             if codigo not in self._masters:
                 self._leer_ficha(codigo, fichas, {titulacion: acceso})
                 continue
-            if titulacion in self._masters[codigo].accesos:
+            if self._masters[codigo].admite(titulacion):
                 raise ValueError(f"Hay un máster repetido en el catálogo de {titulacion}.")
             accesos = {**self._masters[codigo].accesos, titulacion: acceso}
             self._masters[codigo] = replace(self._masters[codigo], accesos=MappingProxyType(accesos))
@@ -95,18 +94,18 @@ class ConvocatoriaMaster:
     def posibilidades(self, titulacion: Titulacion, nota_media: Decimal) -> dict[CodigoMaster, Posibilidad]:
         if nota_media < NOTA_MEDIA_MINIMA or nota_media > PUNTUACION_MAXIMA:
             raise ValueError(f"La nota media debe estar entre {NOTA_MEDIA_MINIMA} y {PUNTUACION_MAXIMA}.")
-        return {codigo: master.posibilidad(master.accesos[titulacion].prioridad, nota_media)
+        return {codigo: master.posibilidad(titulacion, nota_media)
                 for codigo, master in self.masters_que_admiten(titulacion).items()}
 
     def masters_que_admiten(self, titulacion: Titulacion) -> dict[CodigoMaster, Master]:
-        masters = {codigo: master for codigo, master in self._masters.items() if titulacion in master.accesos}
+        masters = {codigo: master for codigo, master in self._masters.items() if master.admite(titulacion)}
         if not masters:
             raise ValueError(f"No hay catálogo de la titulación {titulacion}.")
         return masters
 
     def con_requisito_adicional(self, titulacion: Titulacion) -> list[CodigoMaster]:
         return [codigo for codigo, master in self.masters_que_admiten(titulacion).items()
-                if master.accesos[titulacion].con_requisito_adicional]
+                if master.pide_requisito_adicional(titulacion)]
 
     def puntuan_idiomas(self, titulacion: Titulacion) -> list[CodigoMaster]:
-        return [codigo for codigo, master in self.masters_que_admiten(titulacion).items() if master.ponderacion_idiomas > PESO_SIN_IDIOMAS]
+        return [codigo for codigo, master in self.masters_que_admiten(titulacion).items() if master.puntua_idiomas()]

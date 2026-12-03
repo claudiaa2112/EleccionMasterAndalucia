@@ -2,10 +2,10 @@ import unittest
 from decimal import Decimal
 from types import MappingProxyType
 
-from datos_del_dua import NOTA_MEDIA_CLAUDIA
+from datos_del_dua import NOTA_MEDIA_CLAUDIA, TITULACION
 
 from master.corte import CorteNumerico
-from master.master import EstadoCorte, Master
+from master.master import Acceso, EstadoCorte, Master
 from master.posibilidad import Posibilidad
 from master.prioridad_carreras import PrioridadCarrera
 
@@ -26,15 +26,23 @@ class TestPuntuacionesDelMaster(unittest.TestCase):
                 self.assertEqual(master.puntuacion_maxima(NOTA_MEDIA_CLAUDIA), Decimal(maxima))
 
 
+ACCESOS = MappingProxyType({TITULACION: Acceso(PrioridadCarrera.RESTO, False)})
+
+
 class TestPosibilidadEnElMaster(unittest.TestCase):
     def test_sin_puntuacion_de_corte_responde_lo_que_dice_su_estado(self):
         casos = ((EstadoCorte.TODOS_ADMITIDOS, Posibilidad.ENTRA_SEGURO), (EstadoCorte.SIN_ADJUDICACION, Posibilidad.NO_SE_SABE))
         for estado, esperada in casos:
             with self.subTest(estado=estado):
-                master = Master(accesos=MappingProxyType({}), ponderacion_nota_media=60, ponderacion_idiomas=0, corte=estado)
-                self.assertEqual(master.posibilidad(PrioridadCarrera.RESTO, NOTA_MEDIA_CLAUDIA), esperada)
+                master = Master(accesos=ACCESOS, ponderacion_nota_media=60, ponderacion_idiomas=0, corte=estado)
+                self.assertEqual(master.posibilidad(TITULACION, NOTA_MEDIA_CLAUDIA), esperada)
 
     def test_con_puntuacion_de_corte_la_compara_con_sus_puntuaciones(self):
-        master = Master(accesos=MappingProxyType({}), ponderacion_nota_media=60, ponderacion_idiomas=0,
+        master = Master(accesos=ACCESOS, ponderacion_nota_media=60, ponderacion_idiomas=0,
                         corte=CorteNumerico(PrioridadCarrera.RESTO, Decimal("5.37")))
-        self.assertEqual(master.posibilidad(PrioridadCarrera.RESTO, NOTA_MEDIA_CLAUDIA), Posibilidad.DEPENDE)
+        self.assertEqual(master.posibilidad(TITULACION, NOTA_MEDIA_CLAUDIA), Posibilidad.DEPENDE)
+
+    def test_rechaza_una_titulacion_que_no_admite(self):
+        master = Master(accesos=ACCESOS, ponderacion_nota_media=60, ponderacion_idiomas=0, corte=EstadoCorte.TODOS_ADMITIDOS)
+        with self.assertRaisesRegex(ValueError, "no admite la titulación OTRA TITULACIÓN"):
+            master.posibilidad("OTRA TITULACIÓN", NOTA_MEDIA_CLAUDIA)

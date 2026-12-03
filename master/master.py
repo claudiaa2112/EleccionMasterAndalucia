@@ -10,6 +10,7 @@ from .prioridad_carreras import PrioridadCarrera
 CodigoMaster = str
 Titulacion = str
 PESO_MAXIMO_NOTA_MEDIA = 100
+PESO_SIN_IDIOMAS = 0
 PUNTUACION_MAXIMA = 10
 
 class EstadoCorte(Enum):
@@ -33,6 +34,15 @@ class Master:
     ponderacion_idiomas: int
     corte: CorteNumerico | EstadoCorte
 
+    def admite(self, titulacion: Titulacion) -> bool:
+        return titulacion in self.accesos
+
+    def pide_requisito_adicional(self, titulacion: Titulacion) -> bool:
+        return self.accesos[titulacion].con_requisito_adicional
+
+    def puntua_idiomas(self) -> bool:
+        return self.ponderacion_idiomas > PESO_SIN_IDIOMAS
+
     def puntuacion_minima(self, nota_media: Decimal) -> Decimal:
         return self.ponderacion_nota_media * nota_media / PESO_MAXIMO_NOTA_MEDIA
 
@@ -40,7 +50,10 @@ class Master:
         peso_resto = PESO_MAXIMO_NOTA_MEDIA - self.ponderacion_nota_media
         return self.puntuacion_minima(nota_media) + Decimal(peso_resto * PUNTUACION_MAXIMA) / PESO_MAXIMO_NOTA_MEDIA
 
-    def posibilidad(self, prioridad: PrioridadCarrera, nota_media: Decimal) -> Posibilidad:
+    def posibilidad(self, titulacion: Titulacion, nota_media: Decimal) -> Posibilidad:
+        if not self.admite(titulacion):
+            raise ValueError(f"El máster no admite la titulación {titulacion}.")
         if isinstance(self.corte, EstadoCorte):
             return POSIBILIDAD_POR_ESTADO[self.corte]
-        return self.corte.posibilidad(prioridad, self.puntuacion_minima(nota_media), self.puntuacion_maxima(nota_media))
+        return self.corte.posibilidad(self.accesos[titulacion].prioridad,
+                                      self.puntuacion_minima(nota_media), self.puntuacion_maxima(nota_media))
