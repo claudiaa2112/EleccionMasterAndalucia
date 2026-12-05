@@ -46,3 +46,30 @@ class TestPosibilidadEnElMaster(unittest.TestCase):
         master = Master(accesos=ACCESOS, ponderacion_nota_media=60, ponderacion_idiomas=0, corte=EstadoCorte.TODOS_ADMITIDOS)
         with self.assertRaisesRegex(ValueError, "no admite la titulación OTRA TITULACIÓN"):
             master.posibilidad("OTRA TITULACIÓN", NOTA_MEDIA_CLAUDIA)
+
+
+class TestRespuestasDelMaster(unittest.TestCase):
+    def test_admite_solo_las_titulaciones_de_sus_accesos(self):
+        master = Master(accesos=ACCESOS, ponderacion_nota_media=60, ponderacion_idiomas=0, corte=EstadoCorte.TODOS_ADMITIDOS)
+        for titulacion, admite in ((TITULACION, True), ("OTRA TITULACIÓN", False)):
+            with self.subTest(titulacion=titulacion):
+                self.assertEqual(master.admite(titulacion), admite)
+
+    def test_pide_requisito_adicional_segun_el_acceso_de_la_titulacion(self):
+        for con_requisito in (True, False):
+            with self.subTest(con_requisito=con_requisito):
+                accesos = MappingProxyType({TITULACION: Acceso(PrioridadCarrera.RESTO, con_requisito)})
+                master = Master(accesos=accesos, ponderacion_nota_media=60, ponderacion_idiomas=0, corte=EstadoCorte.TODOS_ADMITIDOS)
+                self.assertEqual(master.pide_requisito_adicional(TITULACION), con_requisito)
+
+    def test_rechaza_preguntar_el_requisito_de_una_titulacion_que_no_admite(self):
+        master = Master(accesos=ACCESOS, ponderacion_nota_media=60, ponderacion_idiomas=0, corte=EstadoCorte.TODOS_ADMITIDOS)
+        with self.assertRaisesRegex(ValueError, "no admite la titulación OTRA TITULACIÓN"):
+            master.pide_requisito_adicional("OTRA TITULACIÓN")
+
+    def test_puntua_idiomas_si_el_baremo_les_da_peso(self):
+        for peso_idiomas, puntua in ((10, True), (0, False)):
+            with self.subTest(peso_idiomas=peso_idiomas):
+                master = Master(accesos=ACCESOS, ponderacion_nota_media=60, ponderacion_idiomas=peso_idiomas,
+                                corte=EstadoCorte.TODOS_ADMITIDOS)
+                self.assertEqual(master.puntua_idiomas(), puntua)

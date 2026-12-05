@@ -38,7 +38,7 @@ class Master:
         return titulacion in self.accesos
 
     def pide_requisito_adicional(self, titulacion: Titulacion) -> bool:
-        return self.accesos[titulacion].con_requisito_adicional
+        return self._acceso(titulacion).con_requisito_adicional
 
     def puntua_idiomas(self) -> bool:
         return self.ponderacion_idiomas > PESO_SIN_IDIOMAS
@@ -51,9 +51,12 @@ class Master:
         return self.puntuacion_minima(nota_media) + Decimal(peso_resto * PUNTUACION_MAXIMA) / PESO_MAXIMO_NOTA_MEDIA
 
     def posibilidad(self, titulacion: Titulacion, nota_media: Decimal) -> Posibilidad:
-        if not self.admite(titulacion):
-            raise ValueError(f"El máster no admite la titulación {titulacion}.")
+        acceso = self._acceso(titulacion)
         if isinstance(self.corte, EstadoCorte):
             return POSIBILIDAD_POR_ESTADO[self.corte]
-        return self.corte.posibilidad(self.accesos[titulacion].prioridad,
-                                      self.puntuacion_minima(nota_media), self.puntuacion_maxima(nota_media))
+        return self.corte.posibilidad(acceso.prioridad, self.puntuacion_minima(nota_media), self.puntuacion_maxima(nota_media))
+
+    def _acceso(self, titulacion: Titulacion) -> Acceso:
+        if not self.admite(titulacion):
+            raise ValueError(f"El máster no admite la titulación {titulacion}.")
+        return self.accesos[titulacion]
