@@ -1,80 +1,62 @@
-from collections.abc import Mapping
+from types import MappingProxyType
 from dataclasses import dataclass
 from decimal import Decimal
+from enum import Enum
 
-from .corte import CorteNumerico, EstadoCorte
+from .corte import CorteNumerico
+from .posibilidad import Posibilidad
 from .prioridad_carreras import PrioridadCarrera
 
-@dataclass(frozen=True)
-class Requisito:
-    descripcion: str
-    obligatorio: bool
+CodigoMaster = str
+Titulacion = str
+PESO_MAXIMO_NOTA_MEDIA = 100
+PESO_SIN_IDIOMAS = 0
+PUNTUACION_MAXIMA = 10
 
-    def __post_init__(self) -> None:
-        if not isinstance(self.descripcion, str) or not self.descripcion.strip():
-            raise ValueError("La descripción del requisito no puede estar vacía.")
-        if not isinstance(self.obligatorio, bool):
-            raise ValueError("El carácter obligatorio debe ser verdadero o falso.")
+class EstadoCorte(Enum):
+    TODOS_ADMITIDOS = "TODOS_ADMITIDOS"
+    SIN_ADJUDICACION = "SIN_ADJUDICACION"
 
-@dataclass(frozen=True)
-class Criterio:
-    ponderacion: Decimal
-    calculable: bool
-
-    def __post_init__(self) -> None:
-        if not isinstance(self.ponderacion, Decimal):
-            raise ValueError("La ponderación debe ser Decimal.")
-        if not Decimal("0") <= self.ponderacion <= Decimal("100"):
-            raise ValueError("La ponderación debe estar entre 0 y 100.")
-        if not isinstance(self.calculable, bool):
-            raise ValueError("La calculabilidad debe ser booleana.")
+POSIBILIDAD_POR_ESTADO = {
+    EstadoCorte.TODOS_ADMITIDOS: Posibilidad.ENTRA_SEGURO,
+    EstadoCorte.SIN_ADJUDICACION: Posibilidad.NO_SE_SABE,
+}
 
 @dataclass(frozen=True)
 class Acceso:
     prioridad: PrioridadCarrera
-    codigos_requisitos: frozenset[str]
+    con_requisito_adicional: bool
 
-    def __post_init__(self) -> None:
-        if not isinstance(self.prioridad, PrioridadCarrera):
-            raise ValueError("El acceso necesita una prioridad de carrera válida.")
-        if not isinstance(self.codigos_requisitos, frozenset) or not all(
-            isinstance(codigo, str) and codigo.strip() for codigo in self.codigos_requisitos
-        ):
-            raise ValueError("Los códigos de requisitos del acceso deben ser un frozenset de textos no vacíos.")
-
-@dataclass(eq=False)
+@dataclass(frozen=True)
 class Master:
-    accesos: Mapping[str, Acceso]
-    criterios: Mapping[str, Criterio]
-    requisitos: Mapping[str, Requisito]
+    accesos: MappingProxyType[Titulacion, Acceso]
+    ponderacion_nota_media: int
+    ponderacion_idiomas: int
     corte: CorteNumerico | EstadoCorte
 
-    def __post_init__(self) -> None:
-        if not isinstance(self.accesos, Mapping):
-            raise ValueError("Los accesos deben estar indexados por nombre de titulación.")
-        for titulacion, acceso in self.accesos.items():
-            if not isinstance(titulacion, str) or not titulacion.strip():
-                raise ValueError("El nombre de la titulación no puede estar vacío.")
-            if not isinstance(acceso, Acceso):
-                raise ValueError("Cada titulación debe asociarse a un acceso válido.")
-        if not isinstance(self.criterios, Mapping):
-            raise ValueError("Los criterios deben estar indexados por nombre de criterio.")
-        for nombre, criterio in self.criterios.items():
-            if not isinstance(nombre, str) or not nombre.strip():
-                raise ValueError("El nombre del criterio no puede estar vacío.")
-            if not isinstance(criterio, Criterio):
-                raise ValueError("Cada nombre de criterio debe asociarse a un criterio válido.")
-        if self.criterios and sum((c.ponderacion for c in self.criterios.values()), Decimal("0")) != Decimal("100"):
-            raise ValueError("Las ponderaciones de los criterios deben sumar 100.")
-        if not isinstance(self.requisitos, Mapping):
-            raise ValueError("Los requisitos deben estar indexados por código de requisito.")
-        for codigo, requisito in self.requisitos.items():
-            if not isinstance(codigo, str) or not codigo.strip():
-                raise ValueError("El código del requisito no puede estar vacío.")
-            if not isinstance(requisito, Requisito):
-                raise ValueError("Cada código de requisito debe asociarse a un requisito válido.")
-        for acceso in self.accesos.values():
-            if not acceso.codigos_requisitos <= self.requisitos.keys():
-                raise ValueError("Los códigos de requisitos de cada acceso deben existir en el máster.")
-        if not isinstance(self.corte, (CorteNumerico, EstadoCorte)):
-            raise ValueError("El máster necesita un corte válido.")
+    def admite(self, titulacion: Titulacion) -> bool:
+        return titulacion in self.accesos
+
+    def pide_requisito_adicional(self, titulacion: Titulacion) -> bool:
+        return self._acceso(titulacion).con_requisito_adicional
+
+    def puntua_idiomas(self) -> bool:
+        return self.ponderacion_idiomas > PESO_SIN_IDIOMAS
+
+    def puntuacion_minima(self, nota_media: Decimal) -> Decimal:
+        return self.ponderacion_nota_media * nota_media / PESO_MAXIMO_NOTA_MEDIA
+
+    def puntuacion_maxima(self, nota_media: Decimal) -> Decimal:
+        peso_resto = PESO_MAXIMO_NOTA_MEDIA - self.ponderacion_nota_media
+        return self.puntuacion_minima(nota_media) + Decimal(peso_resto * PUNTUACION_MAXIMA) / PESO_MAXIMO_NOTA_MEDIA
+
+    def posibilidad(self, titulacion: Titulacion, nota_media: Decimal) -> Posibilidad:
+        acceso = self._acceso(titulacion)
+        if isinstance(self.corte, EstadoCorte):
+            return POSIBILIDAD_POR_ESTADO[self.corte]
+        return self.corte.posibilidad(acceso.prioridad, self.puntuacion_minima(nota_media), self.puntuacion_maxima(nota_media))
+
+    def _acceso(self, titulacion: Titulacion) -> Acceso:
+        if not self.admite(titulacion):
+            raise ValueError(f"El máster no admite la titulación {titulacion}.")
+        return self.accesos[titulacion]
