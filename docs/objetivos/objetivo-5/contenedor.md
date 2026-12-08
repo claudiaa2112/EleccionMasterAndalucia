@@ -37,3 +37,7 @@ porque ninguna trae Make; make test se comprueba con la imagen elegida.
 - python:3.15-slim, la oficial de Python sobre Debian slim: Python 3.15.2, creada el 24 de
   noviembre de 2026, 184 MB y 88 paquetes del sistema. Los 29 tests pasan con el usuario
   1001 y la carpeta en solo lectura ([captura](capturas/python-slim.png)).
+- ghcr.io/astral-sh/uv:python3.15-trixie-slim, la de uv con Python sobre Debian slim:
+  Python 3.15.2 y uv 0.13.13, creada el 4 de diciembre de 2026, 251 MB y los mismos 88
+  paquetes del sistema que la oficial; lo que ocupa de más es uv. Los 29 tests pasan con el
+  usuario 1001 y la carpeta en solo lectura ([captura](capturas/uv-python.png)).
