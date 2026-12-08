@@ -41,3 +41,7 @@ porque ninguna trae Make; make test se comprueba con la imagen elegida.
   Python 3.15.2 y uv 0.13.13, creada el 4 de diciembre de 2026, 251 MB y los mismos 88
   paquetes del sistema que la oficial; lo que ocupa de más es uv. Los 29 tests pasan con el
   usuario 1001 y la carpeta en solo lectura ([captura](capturas/uv-python.png)).
+- cgr.dev/chainguard/python:latest-dev, la de Chainguard sobre Wolfi: Python 3.15.2, creada
+  el 7 de diciembre de 2026, 944 MB y 80 paquetes del sistema. Se prueba la variante -dev
+  porque la normal no trae shell, y sin él no se puede usar Make. Los 29 tests pasan con el
+  usuario 1001 y la carpeta en solo lectura ([captura](capturas/chainguard-python.png)).
