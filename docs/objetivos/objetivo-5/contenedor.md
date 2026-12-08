@@ -21,3 +21,15 @@ o pueden instalar Python 3.15, la última versión publicada, y se han actualiza
 
 No se tiene en cuenta lo que tarda en construirse, porque se construye una vez y se usa
 muchas.
+
+## Opciones
+
+Cuatro de las que salen en la búsqueda se descartan sin probarlas. La imagen oficial de
+Python con Alpine usa musl en vez de glibc, y su propia
+[página en Docker Hub](https://hub.docker.com/_/python) avisa de que eso puede dar
+problemas. Debian slim y Ubuntu no traen Python, y para tenerlo hay que añadirles uv, que es
+justo lo que hace la imagen de uv sobre Debian slim. Wolfi tampoco trae Python, y la imagen
+de Python de Chainguard es Wolfi con Python.
+
+Las otras tres traen Python 3.15. Los tests se lanzan en ellas con python -m unittest,
+porque ninguna trae Make; make test se comprueba con la imagen elegida.
