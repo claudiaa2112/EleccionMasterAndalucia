@@ -33,3 +33,7 @@ de Python de Chainguard es Wolfi con Python.
 
 Las otras tres traen Python 3.15. Los tests se lanzan en ellas con python -m unittest,
 porque ninguna trae Make; make test se comprueba con la imagen elegida.
+
+- python:3.15-slim, la oficial de Python sobre Debian slim: Python 3.15.2, creada el 24 de
+  noviembre de 2026, 184 MB y 88 paquetes del sistema. Los 29 tests pasan con el usuario
+  1001 y la carpeta en solo lectura ([captura](capturas/python-slim.png)).
