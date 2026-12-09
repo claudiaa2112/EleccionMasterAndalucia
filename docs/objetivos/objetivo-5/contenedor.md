@@ -54,8 +54,8 @@ entorno del proyecto) y se mide la imagen resultante.
 
 ## Elección
 
-Las tres traen Python 3.15.2, se mantienen al día y pasan los tests. La de Chainguard trae
-menos paquetes, pero su variante -dev, la única con shell, ocupa 944 MB, mucho más que las
-otras dos. La oficial de Python slim y la de uv traen los mismos paquetes, y lo único que
-añade la de uv es uv, que el proyecto necesita igualmente para instalar sus dependencias y
-ejecutar los tests. Por eso elijo ghcr.io/astral-sh/uv:python3.15-trixie-slim.
+Las tres pasan los tests. La de Chainguard ocupa 1,01 GB, mucho más que las otras dos.
+Entre las dos de Debian slim, la de uv trae diez paquetes menos, pero ocupa 58 MB más e
+instala Python 3.15.2, que ya no es la última versión publicada. La oficial de Python slim
+es la única que trae la última, la 3.15.3, y es la que menos ocupa. Por eso elijo
+python:slim, con uv copiado de su imagen oficial.
