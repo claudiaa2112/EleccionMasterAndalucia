@@ -87,3 +87,4 @@ ni los tipos.
 - Objetivo 1: [personas](docs/objetivos/objetivo-1/personas.md), [user journeys](docs/objetivos/objetivo-1/user-journeys.md), [historias de usuario](docs/objetivos/objetivo-1/historias-usuario.md) y [milestones](docs/objetivos/objetivo-1/milestones.md)
 - [Objetivo 3: elección de las herramientas para automatizar tareas](docs/objetivos/objetivo-3/automatizacion.md)
 - [Objetivo 4: elección de las herramientas para los tests](docs/objetivos/objetivo-4/tests.md)
+- [Objetivo 5: elección de la imagen base del contenedor](docs/objetivos/objetivo-5/contenedor.md)

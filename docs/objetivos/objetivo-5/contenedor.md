@@ -45,3 +45,11 @@ porque ninguna trae Make; make test se comprueba con la imagen elegida.
   el 7 de diciembre de 2026, 944 MB y 80 paquetes del sistema. Se prueba la variante -dev
   porque la normal no trae shell, y sin él no se puede usar Make. Los 29 tests pasan con el
   usuario 1001 y la carpeta en solo lectura ([captura](capturas/chainguard-python.png)).
+
+## Elección
+
+Las tres traen Python 3.15.2, se mantienen al día y pasan los tests. La de Chainguard trae
+menos paquetes, pero su variante -dev, la única con shell, ocupa 944 MB, mucho más que las
+otras dos. La oficial de Python slim y la de uv traen los mismos paquetes, y lo único que
+añade la de uv es uv, que el proyecto necesita igualmente para instalar sus dependencias y
+ejecutar los tests. Por eso elijo ghcr.io/astral-sh/uv:python3.15-trixie-slim.
