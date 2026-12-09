@@ -41,6 +41,10 @@ entorno del proyecto) y se mide la imagen resultante.
   de su imagen oficial, y Make: trae Python 3.15.3 y la imagen construida ocupa 281 MB, con
   89 paquetes del sistema. Los 29 tests pasan con el comando de la entrega
   ([captura](capturas/python-slim.png)).
+- ghcr.io/astral-sh/uv:trixie-slim, la de uv sobre Debian slim, que no trae Python: hay
+  que añadir Make, y uv instala Python. Instala Python 3.15.2, una versión por detrás de la
+  última publicada, y la imagen construida ocupa 339 MB, con 79 paquetes del sistema. Los
+  29 tests pasan con el comando de la entrega ([captura](capturas/uv-python.png)).
 
 ## Elección
 
