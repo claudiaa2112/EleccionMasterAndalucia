@@ -69,11 +69,11 @@ obtenido del Portal de la Junta de Andalucía.
 ## Cómo preparar el proyecto, comprobar el código y ejecutar los tests
 
 Hace falta tener [uv](https://docs.astral.sh/uv/getting-started/installation/), que
-instala Python 3.15 si no está y las dependencias del proyecto, y Make. Desde la carpeta
-del proyecto:
+instala la última versión de Python si no está y las dependencias del proyecto, y Make.
+Desde la carpeta del proyecto:
 
 ```bash
-make install   # instala Python 3.15 si hace falta y las dependencias del proyecto
+make install   # instala la última versión de Python si hace falta y las dependencias del proyecto
 make check     # comprueba que la sintaxis del código es correcta
 make test      # ejecuta los tests
 ```
