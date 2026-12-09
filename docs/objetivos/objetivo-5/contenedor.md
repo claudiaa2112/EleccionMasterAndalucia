@@ -45,6 +45,12 @@ entorno del proyecto) y se mide la imagen resultante.
   que añadir Make, y uv instala Python. Instala Python 3.15.2, una versión por detrás de la
   última publicada, y la imagen construida ocupa 339 MB, con 79 paquetes del sistema. Los
   29 tests pasan con el comando de la entrega ([captura](capturas/uv-python.png)).
+- cgr.dev/chainguard/python:latest-dev, la de Chainguard sobre Wolfi, a la que hay que
+  añadir uv, copiado de su imagen oficial, y Make. Se usa la variante -dev porque la normal
+  no trae shell, y sin él no se puede usar Make. Trae Python 3.15.2, una versión por detrás
+  de la última publicada, y la imagen construida ocupa 1,01 GB, con 80 paquetes del
+  sistema. Los 29 tests pasan con el comando de la entrega
+  ([captura](capturas/chainguard-python.png)).
 
 ## Elección
 
