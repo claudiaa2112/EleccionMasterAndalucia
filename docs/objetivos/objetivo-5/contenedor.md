@@ -37,6 +37,11 @@ de Python de Chainguard es Wolfi con Python.
 Las otras tres se construyen con todo lo necesario para pasar los tests (uv, Make y el
 entorno del proyecto) y se mide la imagen resultante.
 
+- python:slim, la oficial de Python sobre Debian slim, a la que hay que añadir uv, copiado
+  de su imagen oficial, y Make: trae Python 3.15.3 y la imagen construida ocupa 281 MB, con
+  89 paquetes del sistema. Los 29 tests pasan con el comando de la entrega
+  ([captura](capturas/python-slim.png)).
+
 ## Elección
 
 Las tres traen Python 3.15.2, se mantienen al día y pasan los tests. La de Chainguard trae
