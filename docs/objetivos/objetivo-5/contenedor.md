@@ -15,7 +15,6 @@ actualizado en el último mes (búsqueda del 7 de diciembre de 2026).
 
 - Python: trae la última versión publicada de Python, o uv la instala, sin fijar ninguna
   versión.
-- Mantenimiento: la imagen está en su última versión y recibe parches de seguridad.
 - Lo que trae: solo lo necesario para pasar los tests. Se mide sobre la imagen ya
   construida, con todo lo que hay que añadirle: lo que ocupa y cuántos paquetes del sistema
   trae.
