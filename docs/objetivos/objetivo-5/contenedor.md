@@ -34,13 +34,15 @@ problemas. Debian slim y Ubuntu no traen Python, y para tenerlo hay que añadirl
 justo lo que hace la imagen de uv sobre Debian slim. Wolfi tampoco trae Python, y la imagen
 de Python de Chainguard es Wolfi con Python.
 
-Las otras tres se construyen con todo lo necesario para pasar los tests (uv, Make y el
-entorno del proyecto) y se mide la imagen resultante.
+Las otras tres se construyen con su Dockerfile de la carpeta [candidatas](candidatas/) y se
+miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHub Actions
+([ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/48526055669)).
 
 - python:slim, la oficial de Python sobre Debian slim, a la que hay que añadir uv, copiado
-  de su imagen oficial, y Make: trae Python 3.15.3 y la imagen construida ocupa 281 MB, con
-  89 paquetes del sistema. Los 29 tests pasan con el comando de la entrega
-  ([captura](capturas/python-slim.png)).
+  de su imagen oficial, y Make ([Dockerfile](candidatas/python-slim.Dockerfile)): trae
+  Python 3.15.3; se descargan 53,8 MB de la base y 73,1 MB de la imagen construida, que
+  tarda 2,07 s de mediana en descargarse. Los 29 tests pasan con el comando de la entrega
+  ([construcción](capturas/python-slim.png), [descarga](capturas/python-slim-descarga.png)).
 - ghcr.io/astral-sh/uv:trixie-slim, la de uv sobre Debian slim, que no trae Python: hay
   que añadir Make, y uv instala Python. Instala Python 3.15.2, una versión por detrás de la
   última publicada, y la imagen construida ocupa 339 MB, con 79 paquetes del sistema. Los
