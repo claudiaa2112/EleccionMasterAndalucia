@@ -13,16 +13,17 @@ actualizado en el último mes (búsqueda del 7 de diciembre de 2026).
 
 ## Criterios
 
-- Python: trae la última versión publicada de Python, o uv la instala, sin fijar ninguna
-  versión.
-- Lo que trae: solo lo necesario para pasar los tests. Se mide sobre la imagen ya
-  construida, con todo lo que hay que añadirle: lo que ocupa y cuántos paquetes del sistema
-  trae.
+- Python: la imagen construida tiene la última versión publicada de Python, sin fijar
+  ninguna versión. La que no la tiene se descarta.
+- Lo que se descarga: lo que tarda en descargarse la imagen construida en una máquina que
+  no tiene ninguna de sus capas, porque es lo que se repite cada vez que se usa. Decide entre
+  las que cumplen el criterio de Python. También se apunta lo que se descarga de la base y de
+  la imagen construida, para ver cuánto se le añade.
 - Que funcione: los tests pasan con el comando de la entrega, con el usuario 1001 y la
   carpeta del proyecto montada en solo lectura.
 
-No se tiene en cuenta lo que tarda en construirse, porque se construye una vez y se usa
-muchas.
+No se tiene en cuenta lo que tarda en construirse, porque se construye una vez; lo que se
+repite cada vez que se usa es descargarla.
 
 ## Opciones
 
