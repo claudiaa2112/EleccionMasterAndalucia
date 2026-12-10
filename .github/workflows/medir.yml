@@ -15,8 +15,10 @@ jobs:
         include:
           - candidata: python-slim
             base: python:slim
-          - candidata: uv-trixie-slim
-            base: ghcr.io/astral-sh/uv:trixie-slim
+          - candidata: python-alpine
+            base: python:alpine
+          - candidata: uv-debian-slim
+            base: ghcr.io/astral-sh/uv:debian-slim
           - candidata: chainguard-python
             base: cgr.dev/chainguard/python:latest-dev
     env:
@@ -47,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        candidata: [python-slim, uv-trixie-slim, chainguard-python]
+        candidata: [python-slim, python-alpine, uv-debian-slim, chainguard-python]
     env:
       IMAGEN: claudiaa2112/eleccionmasterandalucia:${{ matrix.candidata }}
     steps:
