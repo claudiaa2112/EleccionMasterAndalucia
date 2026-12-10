@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:trixie-slim
+FROM ghcr.io/astral-sh/uv:debian-slim
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends make \
