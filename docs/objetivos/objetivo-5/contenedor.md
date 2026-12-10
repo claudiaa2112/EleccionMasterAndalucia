@@ -1,0 +1,63 @@
+# Imagen base del contenedor
+
+Hacía falta un entorno igual para todos en el que ejecutar los tests
+([issue #44](https://github.com/claudiaa2112/EleccionMasterAndalucia/issues/44)).
+
+## Búsqueda de opciones
+
+Se buscan en Docker Hub, con «python», entre las imágenes oficiales y las de editores
+verificados; en la documentación de uv, que publica imágenes con uv y Python; y entre
+sistemas mínimos (Debian, Ubuntu, Wolfi) en los que uv instala Python. Entran las que traen
+o pueden instalar la última versión publicada de Python sin fijarla en la etiqueta, y se han
+actualizado en el último mes (búsqueda del 7 de diciembre de 2026).
+
+## Criterios
+
+- Python: la imagen construida tiene la última versión publicada de Python, sin fijar
+  ninguna versión. La que no la tiene se descarta.
+- Lo que se descarga: lo que tarda en descargarse la imagen construida en una máquina que
+  no tiene ninguna de sus capas, porque es lo que se repite cada vez que se usa. Decide entre
+  las que cumplen el criterio de Python. También se apunta lo que se descarga de la base y de
+  la imagen construida, para ver cuánto se le añade.
+- Que funcione: los tests pasan con el comando de la entrega, con el usuario 1001 y la
+  carpeta del proyecto montada en solo lectura.
+
+No se tiene en cuenta lo que tarda en construirse, porque se construye una vez; lo que se
+repite cada vez que se usa es descargarla.
+
+## Opciones
+
+Cuatro de las que salen en la búsqueda se descartan sin probarlas. La imagen oficial de
+Python con Alpine usa musl en vez de glibc, y su propia
+[página en Docker Hub](https://hub.docker.com/_/python) avisa de que eso puede dar
+problemas. Debian slim y Ubuntu no traen Python, y para tenerlo hay que añadirles uv, que es
+justo lo que hace la imagen de uv sobre Debian slim. Wolfi tampoco trae Python, y la imagen
+de Python de Chainguard es Wolfi con Python.
+
+Las otras tres se construyen con su Dockerfile de la carpeta [candidatas](candidatas/) y se
+miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHub Actions
+([ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/48526055669)).
+
+- python:slim, la oficial de Python sobre Debian slim, a la que hay que añadir uv, copiado
+  de su imagen oficial, y Make ([Dockerfile](candidatas/python-slim.Dockerfile)): trae
+  Python 3.15.3; se descargan 53,8 MB de la base y 73,1 MB de la imagen construida, que
+  tarda 2,07 s de mediana en descargarse. Los 29 tests pasan con el comando de la entrega
+  ([construcción](capturas/python-slim.png), [descarga](capturas/python-slim-descarga.png)).
+- ghcr.io/astral-sh/uv:trixie-slim, la de uv sobre Debian slim, que no trae Python: hay
+  que añadir Make, y uv instala Python. Instala Python 3.15.2, una versión por detrás de la
+  última publicada, y la imagen construida ocupa 339 MB, con 79 paquetes del sistema. Los
+  29 tests pasan con el comando de la entrega ([captura](capturas/uv-python.png)).
+- cgr.dev/chainguard/python:latest-dev, la de Chainguard sobre Wolfi, a la que hay que
+  añadir uv, copiado de su imagen oficial, y Make. Se usa la variante -dev porque la normal
+  no trae shell, y sin él no se puede usar Make. Trae Python 3.15.2, una versión por detrás
+  de la última publicada, y la imagen construida ocupa 1,01 GB, con 80 paquetes del
+  sistema. Los 29 tests pasan con el comando de la entrega
+  ([captura](capturas/chainguard-python.png)).
+
+## Elección
+
+Las tres pasan los tests. La de Chainguard ocupa 1,01 GB, mucho más que las otras dos.
+Entre las dos de Debian slim, la de uv trae diez paquetes menos, pero ocupa 58 MB más e
+instala Python 3.15.2, que ya no es la última versión publicada. La oficial de Python slim
+es la única que trae la última, la 3.15.3, y es la que menos ocupa. Por eso elijo
+python:slim, con uv copiado de su imagen oficial.
