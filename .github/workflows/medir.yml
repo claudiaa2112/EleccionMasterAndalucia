@@ -1,0 +1,64 @@
+name: Medir las imágenes candidatas
+
+on:
+  push:
+    paths:
+      - docs/objetivos/objetivo-5/candidatas/**
+      - .github/workflows/medir.yml
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - candidata: python-slim
+            base: python:slim
+          - candidata: uv-trixie-slim
+            base: ghcr.io/astral-sh/uv:trixie-slim
+          - candidata: chainguard-python
+            base: cgr.dev/chainguard/python:latest-dev
+    env:
+      IMAGEN: claudiaa2112/eleccionmasterandalucia:${{ matrix.candidata }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          username: claudiaa2112
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: |
+          docker pull -q ${{ matrix.base }} > /dev/null
+          docker build -q -t "$IMAGEN" -f docs/objetivos/objetivo-5/candidatas/${{ matrix.candidata }}.Dockerfile . > /dev/null
+          {
+            echo "### ${{ matrix.candidata }}: ${{ matrix.base }}"
+            echo '```'
+            docker image inspect ${{ matrix.base }} --format 'base: {{.Size}} bytes'
+            docker image inspect "$IMAGEN" --format 'construida: {{.Size}} bytes'
+            docker run --rm --entrypoint /opt/entorno/bin/python "$IMAGEN" --version
+            docker run --rm -u 1001 -t -v "$PWD":/app/test "$IMAGEN" | tail -3
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          docker push -q "$IMAGEN"
+
+  descargar:
+    needs: construir
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        candidata: [python-slim, uv-trixie-slim, chainguard-python]
+    env:
+      IMAGEN: claudiaa2112/eleccionmasterandalucia:${{ matrix.candidata }}
+    steps:
+      - run: |
+          TIMEFORMAT='%R s'
+          {
+            echo "### ${{ matrix.candidata }}: descarga"
+            echo '```'
+            for i in 1 2 3; do
+              docker system prune -af > /dev/null
+              { time docker pull -q "$IMAGEN" > /dev/null; } 2>&1
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
