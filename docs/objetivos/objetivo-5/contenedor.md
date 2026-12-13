@@ -6,19 +6,20 @@ Hacía falta un entorno igual para todos en el que ejecutar los tests
 ## Búsqueda de opciones
 
 Se buscan en Docker Hub, con «python», entre las imágenes oficiales y las de editores
-verificados; en la documentación de uv, que publica imágenes con uv y Python; y entre
-sistemas mínimos (Debian, Ubuntu, Wolfi) en los que uv instala Python. Entran las que traen
-o pueden instalar la última versión publicada de Python sin fijarla en la etiqueta, y se han
-actualizado en el último mes (búsqueda del 7 de diciembre de 2026).
+verificados; en Bitnami y en el registro de imágenes de Microsoft; en la documentación de
+uv, que publica imágenes con uv y Python; y entre sistemas mínimos (Debian, Ubuntu, Wolfi)
+en los que uv instala Python. Entran las que traen o pueden instalar la última versión
+estable de Python sin fijar en la etiqueta ni esa versión ni la del sistema operativo, y se
+han actualizado en el último mes (búsqueda del 13 de diciembre de 2026).
 
 ## Criterios
 
-- Python: la imagen construida tiene la última versión publicada de Python, sin fijar
+- Python: la imagen construida tiene la última versión estable de Python, sin fijar
   ninguna versión. La que no la tiene se descarta.
-- Lo que se descarga: lo que tarda en descargarse la imagen construida en una máquina que
-  no tiene ninguna de sus capas, porque es lo que se repite cada vez que se usa. Decide entre
-  las que cumplen el criterio de Python. También se apunta lo que se descarga de la base y de
-  la imagen construida, para ver cuánto se le añade.
+- Lo que se descarga: los MB que hay que descargar de la imagen construida, porque es lo
+  que se repite cada vez que se usa. Decide entre las que cumplen el criterio de Python. Se
+  mide en una máquina que no tiene ninguna de sus capas, y también se apuntan lo que tarda en
+  descargarse y lo que se descarga de la base, para ver cuánto se le añade.
 - Que funcione: los tests pasan con el comando de la entrega, con el usuario 1001 y la
   carpeta del proyecto montada en solo lectura.
 
