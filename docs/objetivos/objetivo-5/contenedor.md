@@ -28,12 +28,12 @@ repite cada vez que se usa es descargarla.
 
 ## Opciones
 
-Cuatro de las que salen en la búsqueda se descartan sin probarlas. La imagen oficial de
-Python con Alpine usa musl en vez de glibc, y su propia
-[página en Docker Hub](https://hub.docker.com/_/python) avisa de que eso puede dar
-problemas. Debian slim y Ubuntu no traen Python, y para tenerlo hay que añadirles uv, que es
-justo lo que hace la imagen de uv sobre Debian slim. Wolfi tampoco trae Python, y la imagen
-de Python de Chainguard es Wolfi con Python.
+Cinco de las que salen en la búsqueda se descartan sin probarlas. Debian slim y Ubuntu no
+traen Python, y para tenerlo hay que añadirles uv, que es justo lo que hace la imagen de uv
+sobre Debian slim. Wolfi tampoco trae Python, y la imagen de Python de Chainguard es Wolfi
+con Python. La de Python de Bitnami trae Python 3.14, y la de Microsoft para contenedores de
+desarrollo trae Python 3.15.2 y herramientas de desarrollo que los tests no necesitan, así
+que ninguna de las dos cumple el criterio de Python.
 
 Las otras tres se construyen con su Dockerfile de la carpeta [candidatas](candidatas/) y se
 miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHub Actions
