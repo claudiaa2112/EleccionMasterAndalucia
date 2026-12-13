@@ -35,15 +35,16 @@ con Python. La de Python de Bitnami trae Python 3.14, y la de Microsoft para con
 desarrollo trae Python 3.15.2 y herramientas de desarrollo que los tests no necesitan, así
 que ninguna de las dos cumple el criterio de Python.
 
-Las otras tres se construyen con su Dockerfile de la carpeta [candidatas](candidatas/) y se
+Las otras cuatro se construyen con su Dockerfile de la carpeta [candidatas](candidatas/) y se
 miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHub Actions
-([ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/48526055669)).
+([ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/48559791951/attempts/2),
+[descargas](capturas/descargas.png)).
 
 - python:slim, la oficial de Python sobre Debian slim, a la que hay que añadir uv, copiado
   de su imagen oficial, y Make ([Dockerfile](candidatas/python-slim.Dockerfile)): trae
-  Python 3.15.3; se descargan 53,8 MB de la base y 73,1 MB de la imagen construida, que
-  tarda 2,07 s de mediana en descargarse. Los 29 tests pasan con el comando de la entrega
-  ([construcción](capturas/python-slim.png), [descarga](capturas/python-slim-descarga.png)).
+  Python 3.15.3; se descargan 53,8 MB de la base y 73,5 MB de la imagen construida, que
+  tarda 2,33 s de mediana en descargarse. Los 29 tests pasan con el comando de la entrega
+  ([captura](capturas/python-slim.png)).
 - ghcr.io/astral-sh/uv:trixie-slim, la de uv sobre Debian slim, que no trae Python: hay
   que añadir Make, y uv instala Python. Instala Python 3.15.2, una versión por detrás de la
   última publicada, y la imagen construida ocupa 339 MB, con 79 paquetes del sistema. Los
