@@ -66,8 +66,10 @@ miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHu
 
 ## Elección
 
-Las tres pasan los tests. La de Chainguard ocupa 1,01 GB, mucho más que las otras dos.
-Entre las dos de Debian slim, la de uv trae diez paquetes menos, pero ocupa 58 MB más e
-instala Python 3.15.2, que ya no es la última versión publicada. La oficial de Python slim
-es la única que trae la última, la 3.15.3, y es la que menos ocupa. Por eso elijo
-python:slim, con uv copiado de su imagen oficial.
+Las cuatro traen la última versión estable de Python, la 3.15.3, y pasan los tests, así que
+decide lo que se descarga de la imagen construida. La de Python con Alpine es la que menos
+ocupa, con 39,6 MB, casi la mitad que la siguiente, la de Python slim, con 73,5 MB; además
+es la que menos tarda en descargarse. Que use musl en vez de glibc no da problemas, porque
+el proyecto no tiene dependencias que haya que compilar. Trae pip, que los tests no usan,
+porque las dependencias las instala uv. Por eso elijo python:alpine, con uv copiado de su
+imagen oficial y Make instalado con apk.
