@@ -57,10 +57,11 @@ miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHu
   que tarda 2,74 s de mediana en descargarse. Los 29 tests pasan con el comando de la
   entrega ([captura](capturas/uv-python.png)).
 - cgr.dev/chainguard/python:latest-dev, la de Chainguard sobre Wolfi, a la que hay que
-  añadir uv, copiado de su imagen oficial, y Make. Se usa la variante -dev porque la normal
-  no trae shell, y sin él no se puede usar Make. Trae Python 3.15.2, una versión por detrás
-  de la última publicada, y la imagen construida ocupa 1,01 GB, con 80 paquetes del
-  sistema. Los 29 tests pasan con el comando de la entrega
+  añadir uv, copiado de su imagen oficial, y Make
+  ([Dockerfile](candidatas/chainguard-python.Dockerfile)). Se usa la variante -dev porque la
+  normal no trae shell, y sin él no se puede usar Make. Trae Python 3.15.3; se descargan
+  256,5 MB de la base y 276,3 MB de la imagen construida, que tarda 5,85 s de mediana en
+  descargarse. Los 29 tests pasan con el comando de la entrega
   ([captura](capturas/chainguard-python.png)).
 
 ## Elección
