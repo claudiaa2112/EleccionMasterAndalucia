@@ -22,7 +22,7 @@ jobs:
           - candidata: chainguard-python
             base: cgr.dev/chainguard/python:latest-dev
     env:
-      IMAGEN: claudiaa2112/eleccionmasterandalucia:${{ matrix.candidata }}
+      CANDIDATA: claudiaa2112/eleccionmasterandalucia-candidatas:${{ matrix.candidata }}
     steps:
       - uses: actions/checkout@v7
       - uses: docker/login-action@v4
@@ -31,17 +31,17 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - run: |
           docker pull -q ${{ matrix.base }} > /dev/null
-          docker build -q -t "$IMAGEN" -f docs/objetivos/objetivo-5/candidatas/${{ matrix.candidata }}.Dockerfile . > /dev/null
+          docker build -q -t "$CANDIDATA" -f docs/objetivos/objetivo-5/candidatas/${{ matrix.candidata }}.Dockerfile . > /dev/null
           {
             echo "### ${{ matrix.candidata }}: ${{ matrix.base }}"
             echo '```'
             docker image inspect ${{ matrix.base }} --format 'base: {{.Size}} bytes'
-            docker image inspect "$IMAGEN" --format 'construida: {{.Size}} bytes'
-            docker run --rm --entrypoint /opt/entorno/bin/python "$IMAGEN" --version
-            docker run --rm -u 1001 -t -v "$PWD":/app/test "$IMAGEN" | tail -3
+            docker image inspect "$CANDIDATA" --format 'construida: {{.Size}} bytes'
+            docker run --rm --entrypoint /opt/entorno/bin/python "$CANDIDATA" --version
+            docker run --rm -u 1001 -t -v "$PWD":/app/test:ro "$CANDIDATA" | tail -3
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          docker push -q "$IMAGEN"
+          docker push -q "$CANDIDATA"
 
   descargar:
     needs: construir
@@ -51,7 +51,7 @@ jobs:
       matrix:
         candidata: [python-slim, python-alpine, uv-debian-slim, chainguard-python]
     env:
-      IMAGEN: claudiaa2112/eleccionmasterandalucia:${{ matrix.candidata }}
+      CANDIDATA: claudiaa2112/eleccionmasterandalucia-candidatas:${{ matrix.candidata }}
     steps:
       - run: |
           TIMEFORMAT='%R s'
@@ -60,7 +60,7 @@ jobs:
             echo '```'
             for i in 1 2 3; do
               docker system prune -af > /dev/null
-              { time docker pull -q "$IMAGEN" > /dev/null; } 2>&1
+              { time docker pull -q "$CANDIDATA" > /dev/null; } 2>&1
             done
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
