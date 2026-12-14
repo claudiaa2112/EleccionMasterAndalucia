@@ -41,7 +41,7 @@ los tests que la comprueban, incluidos los de los errores que puedan darse, y la
 herramientas que permiten preparar el proyecto, comprobar que el código es correcto y
 ejecutar esos tests, cada cosa con una sola orden. Además, un contenedor en el que cualquiera
 puede ejecutar esos tests en el mismo entorno, con la última versión de Python y solo lo
-necesario para pasarlos, y que se actualiza solo cuando cambia algo de lo que necesita.
+necesario para pasarlos.
 
 ### Cómo se sabe que es válido
 

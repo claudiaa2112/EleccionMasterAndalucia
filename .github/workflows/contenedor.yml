@@ -1,8 +1,6 @@
 name: Publicar la imagen de los tests
 
 on:
-  schedule:
-    - cron: "0 6 * * 1"
   push:
     branches:
       - main
