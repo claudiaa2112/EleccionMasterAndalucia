@@ -1,0 +1,23 @@
+name: Publicar la descripción de la imagen
+
+on:
+  push:
+    branches:
+      - main
+      - Objetivo-5
+    paths:
+      - README.md
+      - .github/workflows/descripcion.yml
+
+jobs:
+  descripcion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: peter-evans/dockerhub-description@v5
+        with:
+          username: claudiaa2112
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: claudiaa2112/eleccionmasterandalucia
+          short-description: Imagen para ejecutar los tests de EleccionMasterAndalucia
+          enable-url-completion: true
