@@ -37,30 +37,30 @@ que ninguna de las dos cumple el criterio de Python.
 
 Las otras cuatro se construyen con su Dockerfile de la carpeta [candidatas](candidatas/) y se
 miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHub Actions
-([ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/48559791951/attempts/2),
+([ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/49273551151),
 [descargas](capturas/descargas.png)).
 
 - python:slim, la oficial de Python sobre Debian slim, a la que hay que añadir uv, copiado
   de su imagen oficial, y Make ([Dockerfile](candidatas/python-slim.Dockerfile)): trae
   Python 3.15.3; se descargan 53,8 MB de la base y 73,5 MB de la imagen construida, que
-  tarda 2,33 s de mediana en descargarse. Los 29 tests pasan con el comando de la entrega
+  tarda 2,19 s de mediana en descargarse. Los 29 tests pasan con el comando de la entrega
   ([captura](capturas/python-slim.png)).
 - python:alpine, la oficial de Python sobre Alpine, que usa musl en vez de glibc, a la que
   hay que añadir uv, copiado de su imagen oficial, y Make
   ([Dockerfile](candidatas/python-alpine.Dockerfile)): trae Python 3.15.3; se descargan
-  20,0 MB de la base y 39,6 MB de la imagen construida, que tarda 2,22 s de mediana en
+  20,0 MB de la base y 39,6 MB de la imagen construida, que tarda 1,94 s de mediana en
   descargarse. Los 29 tests pasan con el comando de la entrega
   ([captura](capturas/python-alpine.png)).
 - ghcr.io/astral-sh/uv:debian-slim, la de uv sobre Debian slim, que no trae Python: hay
   que añadir Make, y uv instala Python ([Dockerfile](candidatas/uv-debian-slim.Dockerfile)).
   Instala Python 3.15.3; se descargan 50,1 MB de la base y 84,6 MB de la imagen construida,
-  que tarda 2,74 s de mediana en descargarse. Los 29 tests pasan con el comando de la
+  que tarda 2,46 s de mediana en descargarse. Los 29 tests pasan con el comando de la
   entrega ([captura](capturas/uv-python.png)).
 - cgr.dev/chainguard/python:latest-dev, la de Chainguard sobre Wolfi, a la que hay que
   añadir uv, copiado de su imagen oficial, y Make
   ([Dockerfile](candidatas/chainguard-python.Dockerfile)). Se usa la variante -dev porque la
   normal no trae shell, y sin él no se puede usar Make. Trae Python 3.15.3; se descargan
-  256,5 MB de la base y 276,3 MB de la imagen construida, que tarda 5,85 s de mediana en
+  256,5 MB de la base y 276,3 MB de la imagen construida, que tarda 5,79 s de mediana en
   descargarse. Los 29 tests pasan con el comando de la entrega
   ([captura](capturas/chainguard-python.png)).
 
