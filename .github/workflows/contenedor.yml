@@ -2,9 +2,8 @@ name: Publicar la imagen de los tests
 
 on:
   push:
-    branches:
-      - main
-      - Objetivo-5
+    branches: [main, Objetivo-5]
+    paths: [Dockerfile, pyproject.toml, uv.lock, .github/workflows/contenedor.yml]
 
 jobs:
   contenedor:
