@@ -22,6 +22,4 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           push: true
-          tags: |
-            claudiaa2112/eleccionmasterandalucia:latest
-            claudiaa2112/eleccionmasterandalucia:${{ github.sha }}
+          tags: claudiaa2112/eleccionmasterandalucia:latest
