@@ -36,7 +36,7 @@ desarrollo trae Python 3.15.2 y herramientas de desarrollo que los tests no nece
 que ninguna de las dos cumple el criterio de Python.
 
 Las otras cuatro se construyen con su Dockerfile de la carpeta [candidatas](candidatas/) y se
-miden con el workflow [medir.yml](../../../.github/workflows/medir.yml) en GitHub Actions
+miden con el workflow [medir.yml](https://github.com/claudiaa2112/EleccionMasterAndalucia/blob/220b502/.github/workflows/medir.yml) en GitHub Actions
 ([ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/49273551151),
 [descargas](capturas/descargas.png)).
 
