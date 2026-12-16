@@ -84,13 +84,13 @@ ni los tipos.
 
 Los tests también se pueden ejecutar sin instalar nada más que Docker, con la
 [imagen del proyecto](https://hub.docker.com/r/claudiaa2112/eleccionmasterandalucia), que
-trae la última versión de Python, uv y Make. Desde la carpeta del proyecto:
+trae la última versión de Python, uv y poethepoet. Desde la carpeta del proyecto:
 
 ```bash
 docker run -t -v `pwd`:/app/test claudiaa2112/eleccionmasterandalucia
 ```
 
-El contenedor ejecuta make test sobre la carpeta del proyecto, montada en /app/test, sin
+El contenedor ejecuta poe test sobre la carpeta del proyecto, montada en /app/test, sin
 escribir nada en ella ([tests en el contenedor](docs/objetivos/objetivo-5/capturas/tests-contenedor.png),
 [ficheros del contenedor](docs/objetivos/objetivo-5/capturas/ficheros-contenedor.png)).
 
