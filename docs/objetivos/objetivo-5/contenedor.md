@@ -23,12 +23,11 @@ han actualizado en el último mes (búsqueda del 13 de diciembre de 2026).
 
 ## Opciones
 
-Cinco de las que salen en la búsqueda se descartan sin probarlas. Debian slim y Ubuntu no
-traen Python, y para tenerlo hay que añadirles uv, que es justo lo que hace la imagen de uv
-sobre Debian slim. Wolfi tampoco trae Python, y la imagen de Python de Chainguard es Wolfi
-con Python. La de Python de Bitnami trae Python 3.14, y la de Microsoft para contenedores de
-desarrollo trae Python 3.15.2 y herramientas de desarrollo que los tests no necesitan, así
-que ninguna de las dos cumple el criterio de Python.
+Cinco de las que salen en la búsqueda se descartan sin probarlas. Debian slim y Ubuntu
+pueden instalar Python con su gestor de paquetes, pero la versión que traen no es la última
+estable. La de Python de Bitnami trae Python 3.14 y la de Microsoft, Python 3.15.2. Ninguna
+cumple el criterio de Python. Wolfi no se prueba aparte, porque la imagen de Python de
+Chainguard es Wolfi con Python.
 
 Las otras cuatro se construyen con su Dockerfile de la carpeta [candidatas](https://github.com/claudiaa2112/EleccionMasterAndalucia/tree/220b502/docs/objetivos/objetivo-5/candidatas) y se
 miden con el workflow [medir.yml](https://github.com/claudiaa2112/EleccionMasterAndalucia/blob/220b502/.github/workflows/medir.yml) en GitHub Actions
