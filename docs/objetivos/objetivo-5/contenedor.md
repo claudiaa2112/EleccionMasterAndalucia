@@ -40,10 +40,7 @@ ocupa 40,6 MB.
 
 ## Elección
 
-Las cuatro traen la última versión estable de Python, la 3.15.3, y pasan los tests, así que
-decide lo que se descarga de la imagen construida. La de Python con Alpine es la que menos
-ocupa, con 39,6 MB, casi la mitad que la siguiente, la de Python slim, con 73,5 MB; además
-es la que menos tarda en descargarse. Que use musl en vez de glibc no da problemas, porque
-el proyecto no tiene dependencias que haya que compilar. Trae pip, que los tests no usan,
-porque las dependencias las instala uv. Por eso elijo python:alpine, con uv copiado de su
-imagen oficial y Make instalado con apk.
+Las cuatro cumplen el criterio de Python y pasan los tests, así que decide el tamaño. Elijo
+python:alpine, que ocupa casi la mitad que la siguiente. Usa musl en vez de glibc, que no da
+problemas porque el proyecto no tiene dependencias que haya que compilar, y trae pip, que no
+se usa porque el entorno lo prepara uv.
