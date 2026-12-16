@@ -1,6 +1,6 @@
 lenguaje: python
 entidad: master/convocatoria_master.py
 automatizar:
-  fichero: Makefile
-  orden: make
+  fichero: pyproject.toml
+  orden: poe
 test: tests/test_convocatoria_master.py

@@ -69,16 +69,16 @@ obtenido del Portal de la Junta de Andalucía.
 ## Cómo preparar el proyecto, comprobar el código y ejecutar los tests
 
 Hace falta tener [uv](https://docs.astral.sh/uv/getting-started/installation/), que
-instala la última versión de Python si no está y las dependencias del proyecto, y Make.
-Desde la carpeta del proyecto:
+instala la última versión de Python si no está y las dependencias del proyecto, y
+poethepoet, que se instala con `uv tool install poethepoet`. Desde la carpeta del proyecto:
 
 ```bash
-make install   # instala la última versión de Python si hace falta y las dependencias del proyecto
-make check     # comprueba que la sintaxis del código es correcta
-make test      # ejecuta los tests
+poe install   # instala la última versión de Python si hace falta y las dependencias del proyecto
+poe check     # comprueba que la sintaxis del código es correcta
+poe test      # ejecuta los tests
 ```
 
-make check lee todos los ficheros de la carpeta master y avisa si alguno tiene un error de
+poe check lee todos los ficheros de la carpeta master y avisa si alguno tiene un error de
 sintaxis, indicando el fichero y la línea, sin escribir nada en disco. No revisa el estilo
 ni los tipos.
 

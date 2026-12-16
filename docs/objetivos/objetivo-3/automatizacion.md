@@ -55,3 +55,7 @@ uv es la más rápida, con 3,35 s, frente a los 4,51 s de Hatch, los 22,60 s de 
 Make es el que menos tarda en los dos criterios: ya estaba instalado, así que no añade
 tiempo de instalación, y ejecuta la tarea check en 0,09 s, frente a los 0,12 s de just,
 los 0,31 s de poethepoet, los 0,48 s de Hatch y los 1,28 s de PDM. Por eso elijo Make.
+
+Al pasar los tests a un contenedor, Make deja de estar instalado y hay que añadirlo a la
+imagen, igual que cualquier otro gestor. Por eso paso a poethepoet, el más rápido de los que
+definen las tareas en pyproject.toml, así que no hace falta arrastrar un fichero aparte.
