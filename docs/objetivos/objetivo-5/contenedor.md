@@ -16,15 +16,10 @@ han actualizado en el último mes (búsqueda del 13 de diciembre de 2026).
 
 - Python: la imagen construida tiene la última versión estable de Python, sin fijar
   ninguna versión. La que no la tiene se descarta.
-- Lo que se descarga: los MB que hay que descargar de la imagen construida, porque es lo
-  que se repite cada vez que se usa. Decide entre las que cumplen el criterio de Python. Se
-  mide en una máquina que no tiene ninguna de sus capas, y también se apuntan lo que tarda en
-  descargarse y lo que se descarga de la base, para ver cuánto se le añade.
+- Tamaño: lo que ocupa la imagen construida con el proyecto, que es lo que hay que
+  descargar cada vez que se usa. Decide entre las que cumplen el criterio de Python.
 - Que funcione: los tests pasan con el comando de la entrega, con el usuario 1001 y la
   carpeta del proyecto montada en solo lectura.
-
-No se tiene en cuenta lo que tarda en construirse, porque se construye una vez; lo que se
-repite cada vez que se usa es descargarla.
 
 ## Opciones
 
