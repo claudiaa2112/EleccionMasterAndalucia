@@ -82,8 +82,21 @@ poe check lee todos los ficheros de la carpeta master y avisa si alguno tiene un
 sintaxis, indicando el fichero y la línea, sin escribir nada en disco. No revisa el estilo
 ni los tipos.
 
+Los tests también se pueden ejecutar sin instalar nada más que Docker, con la
+[imagen del proyecto](https://hub.docker.com/r/claudiaa2112/eleccionmasterandalucia), que
+trae la última versión de Python, uv y poethepoet. Desde la carpeta del proyecto:
+
+```bash
+docker run -t -v `pwd`:/app/test claudiaa2112/eleccionmasterandalucia
+```
+
+El contenedor ejecuta poe test sobre la carpeta del proyecto, montada en /app/test, sin
+escribir nada en ella ([tests en el contenedor](docs/objetivos/objetivo-5/capturas/tests-contenedor.png),
+[ficheros del contenedor](docs/objetivos/objetivo-5/capturas/ficheros-contenedor.png)).
+
 ## Documentación de los objetivos
 - [Objetivo 0: tarjeta del juego de rol y configuración del repositorio](docs/objetivos/objetivo-0/objetivo-0.md)
 - Objetivo 1: [personas](docs/objetivos/objetivo-1/personas.md), [user journeys](docs/objetivos/objetivo-1/user-journeys.md), [historias de usuario](docs/objetivos/objetivo-1/historias-usuario.md) y [milestones](docs/objetivos/objetivo-1/milestones.md)
 - [Objetivo 3: elección de las herramientas para automatizar tareas](docs/objetivos/objetivo-3/automatizacion.md)
 - [Objetivo 4: elección de las herramientas para los tests](docs/objetivos/objetivo-4/tests.md)
+- [Objetivo 5: elección de la imagen base del contenedor](docs/objetivos/objetivo-5/contenedor.md)
