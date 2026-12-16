@@ -42,5 +42,5 @@ ocupa 40,6 MB.
 
 Las cuatro cumplen el criterio de Python y pasan los tests, así que decide el tamaño. Elijo
 python:alpine, que ocupa casi la mitad que la siguiente. Usa musl en vez de glibc, que no da
-problemas porque el proyecto no tiene dependencias que haya que compilar, y trae pip, que no
-se usa porque el entorno lo prepara uv.
+problemas porque el proyecto no tiene dependencias que haya que compilar, y trae pip, con el
+que se instalan uv y poethepoet con el usuario de los tests, sin privilegios.
