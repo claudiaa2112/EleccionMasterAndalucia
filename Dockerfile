@@ -9,7 +9,8 @@ RUN adduser -D pruebas \
 COPY pyproject.toml uv.lock /opt/proyecto/
 
 USER pruebas
-RUN pip install --user --no-cache-dir uv poethepoet \
+RUN wget -qO- https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh \
+    && uv tool install poethepoet \
     && poe -C /opt/proyecto install
 
 ENV UV_NO_SYNC=1
