@@ -10,7 +10,7 @@ jobs:
           curl -LsSf https://astral.sh/uv/install.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
           uv tool install poethepoet
-          UV_PYTHON=3.16 poe test
+          UV_PYTHON=$(uv python list --all-versions --only-downloads --output-format json | jq -r '[.[] | select(.implementation == "cpython" and .variant == "default")][0].version') poe test
 
 workflows:
   version-desarrollo:
