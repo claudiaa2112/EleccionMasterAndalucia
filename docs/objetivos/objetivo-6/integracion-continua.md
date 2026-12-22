@@ -40,3 +40,46 @@ casualidad y los considero empatados. En ese caso elijo el de menor media.
 - Configuro todos en la rama `medir-ci`, que no se fusiona, y relanzo el mismo commit 10 veces
   en cada uno, todos seguidos en cada ronda, para que se midan casi en el mismo momento.
 - Con las 10 medidas calculo la media y la desviación típica de la muestra.
+
+## Sistemas examinados
+
+Cumplen los requisitos y los mido:
+
+- **GitHub Actions**. Publica un *check run* por cada trabajo, como se ve en el
+  [commit de medida](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/ea873ec). Es
+  gratis en repositorios públicos ([facturación](https://docs.github.com/en/billing/concepts/product-billing/github-actions))
+  y puede ejecutar los pasos dentro de una imagen ([contenedores](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container)).
+- **CircleCI**. Por defecto publica un *status*, pero con la app
+  [CircleCI Checks](https://github.com/apps/circleci-checks) publica un *check run*, como se ve
+  en el mismo commit. Su plan gratuito da créditos para repositorios públicos
+  ([créditos](https://circleci.com/docs/guides/plans-pricing/credits/)) y su ejecutor `docker`
+  ejecuta los pasos dentro de la imagen ([ejecutor docker](https://circleci.com/docs/guides/execute/using-docker/)).
+
+Descartados:
+
+- **Semaphore, AppVeyor y Buildkite**: publican un *status* y no un *check run*, como se ve en
+  [este commit](https://github.com/checkstyle/checkstyle/commit/69d1b09f5747515773dc83fc03ebc4dfb1909702)
+  de un proyecto que usa los tres. No cumplen el requisito 1.
+- **Travis CI**: pide validar una tarjeta incluso para el plan de prueba
+  ([FAQ de facturación](https://docs.travis-ci.com/user/billing-faq/)). No cumple el requisito 2.
+- **Azure Pipelines**: ya no deja crear proyectos públicos, y para usar sus máquinas gratis hay
+  que vincular una suscripción de Azure ([trabajos gratuitos](https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs)).
+  No cumple el requisito 2.
+
+## Medidas
+
+Relancé 10 veces el commit
+[`ea873ec`](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/ea873ec) de la rama
+[`medir-ci`](https://github.com/claudiaa2112/EleccionMasterAndalucia/tree/medir-ci). Las 20
+ejecuciones pasaron los tests. Segundos de cada ronda:
+
+- **GitHub Actions**: 11, 12, 14, 11, 10, 13, 12, 13, 10 y 15. Media 12,1 ± 1,7 s.
+- **CircleCI**: 9, 7, 9, 38, 8, 9, 13, 26, 30 y 19. Media 16,8 ± 11,0 s.
+
+## Elección
+
+Los intervalos se solapan, porque el de GitHub Actions (10,4 a 13,8 s) está dentro del de
+CircleCI (5,8 a 27,8 s), así que están empatados y elijo el de menor media:
+
+- **GitHub Actions pasa los tests dentro de la imagen del proyecto**, con la versión estable.
+- **CircleCI los pasa con la versión de desarrollo.**
