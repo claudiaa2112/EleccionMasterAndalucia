@@ -1,14 +1,20 @@
 version: 2.1
 
 jobs:
-  medir:
-    machine:
-      image: ubuntu-2404:current
+  version-desarrollo:
+    docker:
+      - image: cimg/base:current
+    environment:
+      UV_PYTHON: "3.16"
     steps:
       - checkout
-      - run: docker run -v "$PWD":/app/test:ro claudiaa2112/eleccionmasterandalucia
+      - run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          uv tool install poethepoet
+          poe test
 
 workflows:
-  medir:
+  tests:
     jobs:
-      - medir
+      - version-desarrollo

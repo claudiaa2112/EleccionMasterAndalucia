@@ -1,0 +1,13 @@
+name: Tests con la imagen del proyecto
+
+on: push
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    container:
+      image: claudiaa2112/eleccionmasterandalucia
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v7
+      - run: poe test
