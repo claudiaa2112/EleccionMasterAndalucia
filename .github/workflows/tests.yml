@@ -5,9 +5,20 @@ on: push
 jobs:
   tests:
     runs-on: ubuntu-latest
-    container:
-      image: claudiaa2112/eleccionmasterandalucia
-      options: --user 1001
     steps:
       - uses: actions/checkout@v7
-      - run: poe test
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: claudiaa2112/eleccionmasterandalucia
+          cache-from: type=registry,ref=claudiaa2112/eleccionmasterandalucia
+          cache-to: type=inline
+      - run: docker run -v "$PWD":/app/test:ro claudiaa2112/eleccionmasterandalucia
+      - if: github.ref_name == 'main'
+        uses: docker/login-action@v4
+        with:
+          username: claudiaa2112
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - if: github.ref_name == 'main'
+        run: docker push claudiaa2112/eleccionmasterandalucia
