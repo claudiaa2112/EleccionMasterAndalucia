@@ -1,0 +1,10 @@
+name: Medir
+
+on: push
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run -v "$PWD":/app/test:ro claudiaa2112/eleccionmasterandalucia

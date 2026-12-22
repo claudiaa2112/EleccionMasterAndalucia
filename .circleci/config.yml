@@ -1,0 +1,14 @@
+version: 2.1
+
+jobs:
+  medir:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run: docker run -v "$PWD":/app/test:ro claudiaa2112/eleccionmasterandalucia
+
+workflows:
+  medir:
+    jobs:
+      - medir
