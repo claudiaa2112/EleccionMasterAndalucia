@@ -12,9 +12,10 @@ lo cumplan. Un sistema que no cumpla algún requisito queda fuera y no lo mido.
 
 ## Requisitos
 
-1. **El resultado se ve en GitHub en cada push**, como *check run* (Checks API) o como *status*
-   del commit. Lo compruebo en su documentación o, si no lo deja claro, en un commit de un
-   repositorio público que lo use.
+1. **El resultado se publica en GitHub en cada push como *check run***, porque el guion pide
+   usar la Checks API para que el resultado aparezca en GitHub y lo puedan comprobar los tests
+   de la asignatura. Un *status* del commit no usa la Checks API. Lo compruebo en su
+   documentación o, si no lo deja claro, en un commit de un repositorio público que lo use.
 2. **Es gratis para repositorios públicos** sin dar una tarjeta, sin pedirlo a su soporte y sin
    poner máquinas propias. Lo compruebo en su página de precios.
 3. **Puede hacer al menos uno de los dos trabajos**: ejecutar los pasos dentro de la imagen del
@@ -28,16 +29,14 @@ del proyecto, porque la versión estable es la que hay que probar siempre, y des
 demás, el que prueba la versión de desarrollo.
 
 Si los intervalos de media ± desviación de dos sistemas se solapan, la diferencia puede ser
-casualidad y los considero empatados. En ese caso elijo el que publica *check runs*, que es lo
-que pide el guion. Si los dos los publican, o ninguno, elijo el de menor media.
+casualidad y los considero empatados. En ese caso elijo el de menor media.
 
 ## Cómo se mide
 
 - Todos los sistemas ejecutan la imagen del proyecto con la carpeta del repositorio montada en
   `/app/test`, que lanza `poe test`. Así lo único que cambia es el sistema.
-- El tiempo lo saco de GitHub, la misma fuente para todos. En los que publican *check runs* es
-  la diferencia entre su `started_at` y su `completed_at`. En los que publican *status*, la
-  diferencia entre el primero, el de «pending», y el último, el del resultado.
+- El tiempo lo saco de GitHub, la misma fuente para todos: la diferencia entre el `started_at`
+  y el `completed_at` de su *check run*.
 - Configuro todos en la rama `medir-ci`, que no se fusiona, y relanzo el mismo commit 10 veces
   en cada uno, todos seguidos en cada ronda, para que se midan casi en el mismo momento.
 - Con las 10 medidas calculo la media y la desviación típica de la muestra.
