@@ -90,12 +90,14 @@ Python no tiene versiones LTS: cada versión recibe correcciones de errores y, d
 seguridad ([estado de las versiones](https://devguide.python.org/versions/)). Pruebo dos, cada una
 en un solo sistema para no comprobar lo mismo dos veces:
 
-- **La estable**, en GitHub Actions con la imagen del proyecto. La imagen parte de
-  `python:alpine` sin fijar la versión, y se vuelve a publicar cuando cambia la versión de
-  desarrollo que prueba CircleCI, así que siempre lleva la estable. Es también la mínima que
-  pide `pyproject.toml`, porque el proyecto es nuevo y no hay nadie que lo use con versiones
+- **La estable**, en GitHub Actions. En cada push construye la imagen del proyecto, que parte
+  de `python:alpine` sin fijar la versión, pasa los tests dentro de ella y, en `main`, la
+  publica. Así los tests se pasan siempre con la imagen de ese push y con la última estable,
+  también cuando sale una versión de corrección. Es también la mínima que pide
+  `pyproject.toml`, porque el proyecto es nuevo y no hay nadie que lo use con versiones
   anteriores.
 - **La de desarrollo**, en CircleCI, para saber con tiempo si cambia algo que use la lógica.
-  Su *check run* se llama `version-desarrollo`, así que si falla solo ese, el fallo es de
-  Python y no de la lógica. Cuando pase a ser la estable, se cambia por la siguiente en
-  `.circleci/config.yml`.
+  Es la más nueva que puede instalar uv, sin escribir el número. Entre que sale una estable y
+  la primera versión de la siguiente, las dos coinciden durante unos días. Su *check run* se
+  llama `version-desarrollo`, así que si falla solo ese, el fallo es de Python y no de la
+  lógica.
