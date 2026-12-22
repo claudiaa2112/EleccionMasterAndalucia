@@ -4,17 +4,15 @@ jobs:
   version-desarrollo:
     docker:
       - image: cimg/base:current
-    environment:
-      UV_PYTHON: "3.16"
     steps:
       - checkout
       - run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
           uv tool install poethepoet
-          poe test
+          UV_PYTHON=3.16 poe test
 
 workflows:
-  tests:
+  version-desarrollo:
     jobs:
       - version-desarrollo
