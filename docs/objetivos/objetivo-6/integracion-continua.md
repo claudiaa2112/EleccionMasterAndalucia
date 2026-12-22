@@ -83,3 +83,19 @@ CircleCI (5,8 a 27,8 s), así que están empatados y elijo el de menor media:
 
 - **GitHub Actions pasa los tests dentro de la imagen del proyecto**, con la versión estable.
 - **CircleCI los pasa con la versión de desarrollo.**
+
+## Versiones de Python
+
+Python no tiene versiones LTS: cada versión recibe correcciones de errores y, después, solo de
+seguridad ([estado de las versiones](https://devguide.python.org/versions/)). Pruebo dos, cada una
+en un solo sistema para no comprobar lo mismo dos veces:
+
+- **La estable**, en GitHub Actions con la imagen del proyecto. La imagen parte de
+  `python:alpine` sin fijar la versión, y se vuelve a publicar cuando cambia la versión de
+  desarrollo que prueba CircleCI, así que siempre lleva la estable. Es también la mínima que
+  pide `pyproject.toml`, porque el proyecto es nuevo y no hay nadie que lo use con versiones
+  anteriores.
+- **La de desarrollo**, en CircleCI, para saber con tiempo si cambia algo que use la lógica.
+  Su *check run* se llama `version-desarrollo`, así que si falla solo ese, el fallo es de
+  Python y no de la lógica. Cuando pase a ser la estable, se cambia por la siguiente en
+  `.circleci/config.yml`.
