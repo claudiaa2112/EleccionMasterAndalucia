@@ -29,7 +29,8 @@ del proyecto, porque la versión estable es la que hay que probar siempre, y des
 demás, el que prueba la versión de desarrollo.
 
 Si los intervalos de media ± desviación de dos sistemas se solapan, la diferencia puede ser
-casualidad y los considero empatados. En ese caso elijo el de menor media.
+casualidad y los considero empatados. En ese caso elijo el de menor desviación, porque tarda
+casi siempre lo mismo y así sé cuándo voy a tener el resultado.
 
 ## Cómo se mide
 
@@ -79,7 +80,10 @@ ejecuciones pasaron los tests. Segundos de cada ronda:
 ## Elección
 
 Los intervalos se solapan, porque el de GitHub Actions (10,4 a 13,8 s) está dentro del de
-CircleCI (5,8 a 27,8 s), así que están empatados y elijo el de menor media:
+CircleCI (5,8 a 27,8 s), así que están empatados y elijo el de menor desviación, GitHub Actions
+(1,7 s frente a 11,0 s). Esta regla de desempate la cambié después de medir: antes elegía el de
+menor media, que es el mismo que sin empate, así que mirar si se solapaban no servía para nada.
+Con las dos reglas sale GitHub Actions:
 
 - **GitHub Actions pasa los tests dentro de la imagen del proyecto**, con la versión estable.
 - **CircleCI los pasa con la versión de desarrollo.**
