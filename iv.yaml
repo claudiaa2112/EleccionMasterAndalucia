@@ -4,3 +4,4 @@ automatizar:
   fichero: pyproject.toml
   orden: poe
 test: tests/test_convocatoria_master.py
+CI: .github/workflows/tests.yml

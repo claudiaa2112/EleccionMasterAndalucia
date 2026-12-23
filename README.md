@@ -100,3 +100,4 @@ escribir nada en ella ([tests en el contenedor](docs/objetivos/objetivo-5/captur
 - [Objetivo 3: elección de las herramientas para automatizar tareas](docs/objetivos/objetivo-3/automatizacion.md)
 - [Objetivo 4: elección de las herramientas para los tests](docs/objetivos/objetivo-4/tests.md)
 - [Objetivo 5: elección de la imagen base del contenedor](docs/objetivos/objetivo-5/contenedor.md)
+- [Objetivo 6: elección de los sistemas de integración continua](docs/objetivos/objetivo-6/integracion-continua.md)
