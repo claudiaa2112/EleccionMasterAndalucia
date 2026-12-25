@@ -56,3 +56,48 @@ continua, porque tarda casi siempre lo mismo.
   Python, con la biblioteca instalada en su entorno. Así lo único que cambia es la biblioteca.
 - Lo ejecuto 10 veces seguidas y mido cuánto tarda cada vez de principio a fin.
 - Con esas 10 medidas calculo la media y la desviación típica de la muestra.
+
+## Candidatas
+
+Busco en [awesome-python](https://github.com/vinta/awesome-python), en PyPI y en el
+[tema de servicios](https://github.com/JJ/curso-tdd/blob/master/temas/servicios.md) de la
+asignatura. Cumplen los requisitos:
+
+- **Registro**: logging, structlog, tinystructlog, logfire, logly y logxide. Las dos últimas no
+  se instalan en la imagen del proyecto, porque no publican paquete para Alpine y al compilarlas
+  falla, así que no las puedo medir ni usar.
+- **Configuración**: `os.environ`, python-decouple, environs, prettyconf, django-environ y
+  everett.
+- **Servidor**: ZooKeeper con kazoo y etcd con etcd3gw. Consul, que también nombra el tema, usa
+  la licencia BSL desde la versión 1.17
+  ([licencia](https://github.com/hashicorp/consul/blob/main/LICENSE)), que no está aprobada por
+  la OSI.
+
+## Medidas
+
+Los programas y la orden con los que mido están en el commit
+[`fde27b2`](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/fde27b2) de la rama
+[`medir-servicios`](https://github.com/claudiaa2112/EleccionMasterAndalucia/tree/medir-servicios).
+
+Instalo cada biblioteca en el entorno de la imagen con `uv pip install --compile-bytecode`, para
+que no cuente compilarla. Los tiempos salen altos porque la imagen no trae compilada la
+biblioteca estándar de Python y el usuario de los tests no puede guardarla, así que se compila
+en cada ejecución. Esto les pasa a todas por igual.
+
+- **Registro**: logging 558,9 ± 24,3 ms, tinystructlog 706,2 ± 58,4 ms, structlog
+  1688,7 ± 180,5 ms y logfire 3379,1 ± 264,2 ms.
+- **Configuración**: `os.environ` 56,5 ± 5,2 ms, python-decouple 467,3 ± 52,9 ms,
+  django-environ 704,2 ± 21,9 ms, prettyconf 806,2 ± 84,5 ms, environs 1427,4 ± 108,8 ms y
+  everett 1437,3 ± 211,0 ms.
+- **Servidor**: ZooKeeper con kazoo 1087,0 ± 80,2 ms y etcd con etcd3gw 2465,9 ± 454,8 ms.
+
+## Elección
+
+En los tres casos el intervalo de la más rápida no se solapa con el de la siguiente, así que no
+hay empate:
+
+- **Registro: logging**, de 534,6 a 583,2 ms, frente a tinystructlog, de 647,8 a 764,6 ms.
+- **Configuración: `os.environ`**, de 51,3 a 61,7 ms, frente a python-decouple, de 414,4 a
+  520,2 ms.
+- **Servidor: ZooKeeper con kazoo**, de 1006,8 a 1167,2 ms, frente a etcd con etcd3gw, de
+  2011,1 a 2920,7 ms.
