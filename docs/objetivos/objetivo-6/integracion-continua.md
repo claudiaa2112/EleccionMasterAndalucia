@@ -94,7 +94,7 @@ seguridad ([estado de las versiones](https://devguide.python.org/versions/)). Pr
 en un solo sistema para no comprobar lo mismo dos veces:
 
 - **La estable**, en GitHub Actions. En cada push construye la imagen del proyecto, que parte
-  de `python:alpine` sin fijar la versión, pasa los tests dentro de ella y, en `main`, la
+  de `python:alpine` sin fijar la versión, pasa los tests dentro de ella y, si pasan, la
   publica. Así los tests se pasan siempre con la imagen de ese push y con la última estable,
   también cuando sale una versión de corrección. Es también la mínima que pide
   `pyproject.toml`, porque el proyecto es nuevo y no hay nadie que lo use con versiones
