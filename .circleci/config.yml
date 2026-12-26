@@ -1,18 +1,14 @@
 version: 2.1
 
 jobs:
-  version-desarrollo:
-    docker:
-      - image: cimg/base:current
+  tests:
     steps:
       - checkout
-      - run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          export PATH="$HOME/.local/bin:$PATH"
-          uv tool install poethepoet
-          UV_PYTHON=$(uv python list --all-versions --only-downloads --output-format json | jq -r '[.[] | select(.implementation == "cpython" and .variant == "default")][0].version') poe test
+      - run: poe test
+    docker:
+      - image: claudiaa2112/eleccionmasterandalucia
 
 workflows:
-  version-desarrollo:
+  tests:
     jobs:
-      - version-desarrollo
+      - tests
