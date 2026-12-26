@@ -5,3 +5,4 @@ automatizar:
   orden: poe
 test: tests/test_convocatoria_master.py
 CI: .github/workflows/tests.yml
+configuracion: master/configuracion.py
