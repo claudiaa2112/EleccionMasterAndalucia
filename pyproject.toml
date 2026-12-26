@@ -2,7 +2,9 @@
 name = "eleccion-master-andalucia"
 version = "0.3.0"
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "kazoo",
+]
 
 [tool.poe.env]
 UV_PROJECT_ENVIRONMENT.default = "${HOME}/.cache/eleccion-master-andalucia/venv"
