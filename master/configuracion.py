@@ -1,4 +1,6 @@
+import logging
 import os
+import sys
 
 from kazoo.client import KazooClient
 from kazoo.exceptions import NoNodeError
@@ -23,3 +25,9 @@ def nivel_registro() -> str:
             zookeeper.stop()
             zookeeper.close()
     return os.environ.get(NIVEL_REGISTRO, NIVEL_POR_DEFECTO)
+
+
+def registro() -> logging.Logger:
+    nuevo = logging.Logger("convocatoria", nivel_registro())
+    nuevo.addHandler(logging.StreamHandler(sys.stdout))
+    return nuevo

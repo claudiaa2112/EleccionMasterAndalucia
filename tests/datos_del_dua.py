@@ -3,6 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import MappingProxyType
 
+from master.configuracion import registro
 from master.convocatoria_master import ConvocatoriaMaster
 
 TITULACION = "GRADO EN INGENIERÍA INFORMÁTICA"
@@ -17,4 +18,5 @@ FICHAS = MappingProxyType({codigo: (PAGINAS_DUA / "fichas" / f"ficha_{codigo}.ht
 
 class TestConConvocatoria(unittest.TestCase):
     def setUp(self):
-        self.convocatoria = ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, NOTAS_CORTE)
+        self.registro = registro()
+        self.convocatoria = ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, NOTAS_CORTE, self.registro)

@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from datos_del_dua import CATALOGO, FICHAS, NOTAS_CORTE, TITULACION, TestConConvocatoria
 
+from master.configuracion import registro
 from master.convocatoria_master import ConvocatoriaMaster
 from master.corte import CorteNumerico
 from master.master import EstadoCorte
@@ -20,4 +21,4 @@ class TestUltimoAdmitidoEnLasNotasDeCorte(TestConConvocatoria):
 
     def test_rechaza_unas_notas_de_corte_con_un_master_repetido(self):
         with self.assertRaisesRegex(ValueError, "repetido en las notas de corte"):
-            ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, NOTAS_CORTE + NOTAS_CORTE)
+            ConvocatoriaMaster(FICHAS, {TITULACION: CATALOGO}, NOTAS_CORTE + NOTAS_CORTE, registro())

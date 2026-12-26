@@ -1,3 +1,4 @@
+import logging
 import re
 from collections.abc import Mapping
 from dataclasses import replace
@@ -24,11 +25,18 @@ COLUMNA_PRIORIDAD = 3
 
 
 class ConvocatoriaMaster:
-    def __init__(self, fichas: Mapping[CodigoMaster, str], catalogos: Mapping[Titulacion, str], notas_corte: str):
+    def __init__(self, fichas: Mapping[CodigoMaster, str], catalogos: Mapping[Titulacion, str], notas_corte: str,
+                 registro: logging.Logger):
+        self._registro = registro
         self._masters: dict[CodigoMaster, Master] = {}
-        for titulacion, catalogo in catalogos.items():
-            self._leer_catalogo(titulacion, catalogo, fichas)
-        self._leer_notas_corte(notas_corte)
+        try:
+            for titulacion, catalogo in catalogos.items():
+                self._leer_catalogo(titulacion, catalogo, fichas)
+            self._leer_notas_corte(notas_corte)
+        except ValueError as error:
+            self._registro.error("no se pueden leer las páginas del DUA: %s", error)
+            raise
+        self._registro.info("convocatoria leída con %d másteres", len(self._masters))
 
     @property
     def masters(self) -> Mapping[CodigoMaster, Master]:
@@ -94,18 +102,28 @@ class ConvocatoriaMaster:
     def posibilidades(self, titulacion: Titulacion, nota_media: Decimal) -> dict[CodigoMaster, Posibilidad]:
         masters = self.masters_que_admiten(titulacion)
         if nota_media < NOTA_MEDIA_MINIMA or nota_media > PUNTUACION_MAXIMA:
-            raise ValueError(f"La nota media debe estar entre {NOTA_MEDIA_MINIMA} y {PUNTUACION_MAXIMA}.")
-        return {codigo: master.posibilidad(titulacion, nota_media) for codigo, master in masters.items()}
+            mensaje = f"La nota media debe estar entre {NOTA_MEDIA_MINIMA} y {PUNTUACION_MAXIMA}."
+            self._registro.error(mensaje)
+            raise ValueError(mensaje)
+        posibilidades = {codigo: master.posibilidad(titulacion, nota_media) for codigo, master in masters.items()}
+        self._registro.info("posibilidades de %s con nota %s: %s", titulacion, nota_media, posibilidades)
+        return posibilidades
 
     def masters_que_admiten(self, titulacion: Titulacion) -> dict[CodigoMaster, Master]:
         masters = {codigo: master for codigo, master in self._masters.items() if master.admite(titulacion)}
         if not masters:
-            raise ValueError(f"No hay catálogo de la titulación {titulacion}.")
+            mensaje = f"No hay catálogo de la titulación {titulacion}."
+            self._registro.error(mensaje)
+            raise ValueError(mensaje)
         return masters
 
     def con_requisito_adicional(self, titulacion: Titulacion) -> list[CodigoMaster]:
-        return [codigo for codigo, master in self.masters_que_admiten(titulacion).items()
-                if master.pide_requisito_adicional(titulacion)]
+        codigos = [codigo for codigo, master in self.masters_que_admiten(titulacion).items()
+                   if master.pide_requisito_adicional(titulacion)]
+        self._registro.info("másteres de %s con requisito adicional: %s", titulacion, codigos)
+        return codigos
 
     def puntuan_idiomas(self, titulacion: Titulacion) -> list[CodigoMaster]:
-        return [codigo for codigo, master in self.masters_que_admiten(titulacion).items() if master.puntua_idiomas()]
+        codigos = [codigo for codigo, master in self.masters_que_admiten(titulacion).items() if master.puntua_idiomas()]
+        self._registro.info("másteres de %s que puntúan idiomas: %s", titulacion, codigos)
+        return codigos
