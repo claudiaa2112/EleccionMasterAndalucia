@@ -79,13 +79,13 @@ ejecuciones pasaron los tests. Segundos de cada ronda:
 ## Elección
 
 Los intervalos se solapan, porque el de GitHub Actions (10,4 a 13,8 s) está dentro del de
-CircleCI (5,8 a 27,8 s), así que están empatados y elijo el de menor desviación, GitHub Actions
-(1,7 s frente a 11,0 s). Esta regla de desempate la cambié después de medir: antes elegía el de
-menor media, que es el mismo que sin empate, así que mirar si se solapaban no servía para nada.
-Con las dos reglas sale GitHub Actions:
+CircleCI (5,8 a 27,8 s), así que están empatados y, según la regla, la imagen iría a GitHub
+Actions, que tiene menor desviación (1,7 s frente a 11,0 s). Pero CircleCI solo puede hacer ese
+trabajo: su forma de configurar Python ([guía de Python](https://circleci.com/docs/guides/getting-started/language-python/))
+usa las imágenes `cimg/python`, que no tienen la versión de desarrollo. Así que:
 
-- **GitHub Actions pasa los tests dentro de la imagen del proyecto**, con la versión estable.
-- **CircleCI los pasa con la versión de desarrollo.**
+- **CircleCI pasa los tests dentro de la imagen del proyecto**, con la versión estable.
+- **GitHub Actions los pasa con la versión de desarrollo.**
 
 ## Versiones de Python
 
@@ -93,14 +93,11 @@ Python no tiene versiones LTS: cada versión recibe correcciones de errores y, d
 seguridad ([estado de las versiones](https://devguide.python.org/versions/)). Pruebo dos, cada una
 en un solo sistema para no comprobar lo mismo dos veces:
 
-- **La estable**, en GitHub Actions. En cada push construye la imagen del proyecto, que parte
-  de `python:alpine` sin fijar la versión, pasa los tests dentro de ella y, en `main`, la
-  publica. Así los tests se pasan siempre con la imagen de ese push y con la última estable,
-  también cuando sale una versión de corrección. Es también la mínima que pide
-  `pyproject.toml`, porque el proyecto es nuevo y no hay nadie que lo use con versiones
-  anteriores.
-- **La de desarrollo**, en CircleCI, para saber con tiempo si cambia algo que use la lógica.
-  Es la más nueva que puede instalar uv, sin escribir el número. Entre que sale una estable y
-  la primera versión de la siguiente, las dos coinciden durante unos días. Su *check run* se
-  llama `version-desarrollo`, así que si falla solo ese, el fallo es de Python y no de la
-  lógica.
+- **La estable**, en CircleCI con la imagen del proyecto, que parte de `python:alpine` sin fijar
+  la versión. Es también la mínima que pide `pyproject.toml`, porque el proyecto es nuevo y no
+  hay nadie que lo use con versiones anteriores.
+- **La de desarrollo**, en GitHub Actions, para saber con tiempo si cambia algo que use la
+  lógica. La instala [setup-python](https://github.com/actions/setup-python/blob/main/docs/advanced-usage.md)
+  con `allow-prereleases`, que deja usar una versión que todavía no se ha publicado. Cuando
+  pase a ser la estable, se cambia por la siguiente. Su *check run* se llama
+  `version-desarrollo`, así que si falla solo ese, el fallo es de Python y no de la lógica.
