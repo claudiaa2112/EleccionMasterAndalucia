@@ -18,8 +18,6 @@ han actualizado en el último mes (búsqueda del 13 de diciembre de 2026).
   ninguna versión. La que no la tiene se descarta.
 - Tamaño: lo que ocupa la imagen construida con el proyecto, que es lo que hay que
   descargar cada vez que se usa. Decide entre las que cumplen el criterio de Python.
-- Que funcione: los tests pasan con el comando de la entrega, con el usuario 1001 y la
-  carpeta del proyecto montada en solo lectura.
 
 ## Opciones
 
