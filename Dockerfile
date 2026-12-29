@@ -12,7 +12,7 @@ WORKDIR /home/eleccionmaster
 
 COPY pyproject.toml uv.lock ./
 
-RUN wget -qO- https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh \
+RUN wget -qO- https://astral.sh/uv/install.sh | sh \
     && uv tool install poethepoet \
     && poe install
 
