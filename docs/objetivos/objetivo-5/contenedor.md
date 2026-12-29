@@ -5,12 +5,11 @@ Hacía falta un entorno igual para todos en el que ejecutar los tests
 
 ## Búsqueda de opciones
 
-Se buscan en Docker Hub, con «python», entre las imágenes oficiales y las de editores
-verificados; en Bitnami y en el registro de imágenes de Microsoft; en la documentación de
-uv, que publica imágenes con uv y Python; y entre sistemas mínimos (Debian, Ubuntu, Wolfi)
-en los que uv instala Python. Entran las que traen o pueden instalar la última versión
-estable de Python sin fijar en la etiqueta ni esa versión ni la del sistema operativo, y se
-han actualizado en el último mes (búsqueda del 13 de diciembre de 2026).
+Busco en Docker Hub, con «python», entre las imágenes oficiales y las de editores
+verificados; en la documentación de uv, que publica imágenes con uv y Python; y entre
+sistemas en los que uv puede instalar Python. Entran las que traen o pueden instalar la
+última versión estable de Python sin fijar en la etiqueta ni esa versión ni la del sistema
+operativo, y se han actualizado en el último mes (búsqueda del 29 de diciembre de 2026).
 
 ## Criterios
 
@@ -21,23 +20,22 @@ han actualizado en el último mes (búsqueda del 13 de diciembre de 2026).
 
 ## Opciones
 
-Cinco de las que salen en la búsqueda se descartan sin probarlas. Debian slim y Ubuntu
-pueden instalar Python con su gestor de paquetes, pero la versión que traen no es la última
-estable. La de Python de Bitnami trae Python 3.14 y la de Microsoft, Python 3.15.2. Ninguna
-cumple el criterio de Python. Wolfi no se prueba aparte, porque la imagen de Python de
-Chainguard es Wolfi con Python.
+Cada una la construyo con el mismo Dockerfile, cambiando solo lo que necesita su sistema
+para crear el usuario y descargar uv. En las que no traen Python, lo instala uv. Con todas
+pasan los tests. Esto es lo que ocupa la imagen construida y el Python que trae:
 
-Las otras cuatro se construyen con el proyecto y se miden en GitHub Actions
-([Dockerfiles](https://github.com/claudiaa2112/EleccionMasterAndalucia/tree/220b502/docs/objetivos/objetivo-5/candidatas),
-[workflow](https://github.com/claudiaa2112/EleccionMasterAndalucia/blob/220b502/.github/workflows/medir.yml),
-[ejecución](https://github.com/claudiaa2112/EleccionMasterAndalucia/actions/runs/49273551151)). Todas traen Python 3.15.3 y pasan los tests.
-La imagen construida ocupa 39,6 MB con python:alpine, 73,5 MB con python:slim, 84,6 MB con
-la de uv sobre Debian slim y 276,3 MB con la de Python de Chainguard, en su variante -dev,
-porque la normal no trae shell. Se midieron con Make; con poethepoet, la imagen elegida
-ocupa 40,6 MB.
+- [python:alpine](https://hub.docker.com/_/python) ([250ca3d](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/250ca3d)): 40,8 MB, Python 3.15.3.
+- [wolfi-base](https://images.chainguard.dev/directory/image/wolfi-base/overview) ([d96258e](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/d96258e)): 71,8 MB, Python 3.15.3.
+- [python:slim](https://hub.docker.com/_/python) ([bb21851](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/bb21851)): 77,9 MB, Python 3.15.3.
+- [uv sobre Debian slim](https://docs.astral.sh/uv/guides/integration/docker/) ([de2c3f9](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/de2c3f9)): 86,3 MB, Python 3.15.3.
+- [debian:stable-slim](https://hub.docker.com/_/debian) ([4a6a9c4](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/4a6a9c4)): 90,6 MB, Python 3.15.3.
+- [ubuntu](https://hub.docker.com/_/ubuntu) ([aa2719e](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/aa2719e)): 106,0 MB, Python 3.15.3.
+- [Python de Chainguard](https://images.chainguard.dev/directory/image/python/overview), en su
+  variante -dev porque la normal no trae shell ([4418952](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/4418952)): 277,1 MB, Python 3.15.2.
 
 ## Elección
 
-Las cuatro cumplen el criterio de Python y pasan los tests, así que decide el tamaño. Elijo
-python:alpine, que ocupa casi la mitad que la siguiente. Usa musl en vez de glibc, que no da
-problemas porque el proyecto no tiene dependencias que haya que compilar.
+La de Chainguard trae Python 3.15.2, que no es la última versión estable, así que queda
+fuera. Entre las demás decide el tamaño, y elijo python:alpine, que ocupa casi la mitad que
+la siguiente. Usa musl en vez de glibc, que no da problemas porque el proyecto no tiene
+dependencias que haya que compilar.
