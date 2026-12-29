@@ -15,8 +15,8 @@ operativo, y se han actualizado en el último mes (búsqueda del 29 de diciembre
 
 - Python: la imagen construida tiene la última versión estable de Python, sin fijar
   ninguna versión. La que no la tiene se descarta.
-- Tamaño: lo que ocupa la imagen construida con el proyecto, que es lo que hay que
-  descargar cada vez que se usa. Decide entre las que cumplen el criterio de Python.
+- Tamaño: lo que ocupa la imagen construida con el proyecto. Decide entre las que cumplen
+  el criterio de Python.
 
 ## Opciones
 
