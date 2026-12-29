@@ -1,19 +1,17 @@
-FROM photon
+FROM python:alpine
 
 ENV HOME=/home/eleccionmaster \
     PATH=/home/eleccionmaster/.local/bin:$PATH \
     UV_NO_CACHE=1
 
-RUN tdnf install -y shadow \
-    && tdnf clean all \
-    && useradd -m eleccionmaster
+RUN adduser -D eleccionmaster
 
 USER eleccionmaster
 WORKDIR /home/eleccionmaster
 
 COPY pyproject.toml uv.lock ./
 
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
+RUN wget -qO- https://astral.sh/uv/install.sh | sh \
     && uv tool install poethepoet \
     && poe install
 
