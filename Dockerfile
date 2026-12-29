@@ -1,11 +1,12 @@
-FROM cgr.dev/chainguard/wolfi-base
+FROM photon
 
 ENV HOME=/home/eleccionmaster \
     PATH=/home/eleccionmaster/.local/bin:$PATH \
     UV_NO_CACHE=1
 
-RUN apk add --no-cache curl \
-    && adduser -D eleccionmaster
+RUN tdnf install -y shadow \
+    && tdnf clean all \
+    && useradd -m eleccionmaster
 
 USER eleccionmaster
 WORKDIR /home/eleccionmaster
