@@ -1,19 +1,19 @@
-FROM ghcr.io/astral-sh/uv:debian-slim
+FROM cgr.dev/chainguard/python:latest-dev
 
 ENV HOME=/home/eleccionmaster \
     PATH=/home/eleccionmaster/.local/bin:$PATH \
-    UV_NO_CACHE=1 \
-    UV_TOOL_BIN_DIR=/home/eleccionmaster/.local/bin
+    UV_NO_CACHE=1
 
-RUN useradd -m eleccionmaster \
-    && chmod 755 /home/eleccionmaster
+USER root
+RUN adduser -D eleccionmaster
 
 USER eleccionmaster
 WORKDIR /home/eleccionmaster
 
 COPY pyproject.toml uv.lock ./
 
-RUN uv tool install poethepoet \
+RUN wget -qO- https://astral.sh/uv/install.sh | sh \
+    && uv tool install poethepoet \
     && poe install
 
 WORKDIR /app/test
