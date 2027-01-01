@@ -3,8 +3,19 @@ name: Medir
 on: push
 
 jobs:
-  medir:
+  imagen:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: docker run -v "$PWD":/app/test:ro claudiaa2112/eleccionmasterandalucia
+
+  versiones:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.16"]
+    steps:
+      - uses: actions/checkout@v7
+      - run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - run: uv tool install poethepoet
+      - run: UV_PYTHON=${{ matrix.python }} poe test

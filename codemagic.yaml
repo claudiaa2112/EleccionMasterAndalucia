@@ -1,0 +1,30 @@
+workflows:
+  python-3-11:
+    name: versiones 3.11
+    instance_type: mac_mini_m2
+    max_build_duration: 10
+    environment:
+      vars:
+        PYTHON: "3.11"
+    triggering: &push
+      events:
+        - push
+      branch_patterns:
+        - pattern: medir-ci
+          include: true
+    scripts: &tests
+      - |
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        . $HOME/.local/bin/env
+        uv tool install poethepoet
+        UV_PYTHON=$PYTHON poe test
+
+  python-3-16:
+    name: versiones 3.16
+    instance_type: mac_mini_m2
+    max_build_duration: 10
+    environment:
+      vars:
+        PYTHON: "3.16"
+    triggering: *push
+    scripts: *tests

@@ -1,0 +1,26 @@
+steps:
+  - label: imagen
+    command: docker run -u 1001 -v "$$PWD":/app/test:ro claudiaa2112/eleccionmasterandalucia
+    notify:
+      - github_check:
+          name: imagen
+
+  - label: versiones 3.11
+    command: |
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      . $$HOME/.local/bin/env
+      uv tool install poethepoet
+      UV_PYTHON=3.11 poe test
+    notify:
+      - github_check:
+          name: versiones 3.11
+
+  - label: versiones 3.16
+    command: |
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      . $$HOME/.local/bin/env
+      uv tool install poethepoet
+      UV_PYTHON=3.16 poe test
+    notify:
+      - github_check:
+          name: versiones 3.16

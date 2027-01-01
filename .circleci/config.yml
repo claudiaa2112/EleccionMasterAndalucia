@@ -1,14 +1,34 @@
 version: 2.1
 
 jobs:
-  tests:
+  imagen:
+    docker:
+      - image: claudiaa2112/eleccionmasterandalucia
     steps:
       - checkout
       - run: poe test
+
+  versiones:
+    parameters:
+      python:
+        type: string
     docker:
-      - image: claudiaa2112/eleccionmasterandalucia
+      - image: cimg/base:current
+    steps:
+      - checkout
+      - run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          . $HOME/.local/bin/env
+          uv tool install poethepoet
+          UV_PYTHON=<< parameters.python >> poe test
 
 workflows:
-  tests:
+  imagen:
     jobs:
-      - tests
+      - imagen
+  versiones:
+    jobs:
+      - versiones:
+          matrix:
+            parameters:
+              python: ["3.11", "3.16"]
