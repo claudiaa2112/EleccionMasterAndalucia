@@ -35,6 +35,8 @@ pasan los tests. Esto es lo que ocupa la imagen construida y el Python que trae:
 
 ## Elección
 
+Photon ([6b58970](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/6b58970)) no entra en la lista porque su etiqueta latest no se actualiza desde octubre.
+
 La de Chainguard trae Python 3.15.2, que no es la última versión estable, así que queda
 fuera. Entre las demás decide el tamaño, y elijo python:alpine, que ocupa casi la mitad que
 la siguiente. Usa musl en vez de glibc, que no da problemas porque el proyecto no tiene
