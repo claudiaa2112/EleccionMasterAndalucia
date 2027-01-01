@@ -8,7 +8,7 @@ steps:
   - label: versiones 3.11
     command: |
       curl -LsSf https://astral.sh/uv/install.sh | sh
-      . $$HOME/.local/bin/env
+      export PATH=$$HOME/.local/bin:$$PATH
       uv tool install poethepoet
       UV_PYTHON=3.11 poe test
     notify:
@@ -18,7 +18,7 @@ steps:
   - label: versiones 3.16
     command: |
       curl -LsSf https://astral.sh/uv/install.sh | sh
-      . $$HOME/.local/bin/env
+      export PATH=$$HOME/.local/bin:$$PATH
       uv tool install poethepoet
       UV_PYTHON=3.16 poe test
     notify:

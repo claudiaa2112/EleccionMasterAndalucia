@@ -15,7 +15,7 @@ workflows:
     scripts: &tests
       - |
         curl -LsSf https://astral.sh/uv/install.sh | sh
-        . $HOME/.local/bin/env
+        export PATH=$HOME/.local/bin:$PATH
         uv tool install poethepoet
         UV_PYTHON=$PYTHON poe test
 
