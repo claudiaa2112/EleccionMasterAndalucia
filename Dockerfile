@@ -6,7 +6,8 @@ USER eleccionmaster
 WORKDIR /home/eleccionmaster
 
 ENV PATH=/home/eleccionmaster/.local/bin:$PATH \
-    UV_NO_CACHE=1
+    UV_NO_CACHE=1 \
+    UV_PROJECT_ENVIRONMENT=/home/eleccionmaster/.venv
 
 COPY pyproject.toml uv.lock ./
 
