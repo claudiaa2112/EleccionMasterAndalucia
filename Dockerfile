@@ -5,7 +5,8 @@ RUN adduser -D eleccionmaster
 USER eleccionmaster
 WORKDIR /home/eleccionmaster
 
-ENV PATH=/home/eleccionmaster/.local/bin:$PATH
+ENV PATH=/home/eleccionmaster/.local/bin:$PATH \
+    UV_NO_CACHE=1
 
 COPY pyproject.toml uv.lock ./
 
