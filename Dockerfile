@@ -1,13 +1,11 @@
 FROM python:alpine
 
-ENV HOME=/home/eleccionmaster \
-    PATH=/home/eleccionmaster/.local/bin:$PATH \
-    UV_NO_CACHE=1
-
 RUN adduser -D eleccionmaster
 
 USER eleccionmaster
 WORKDIR /home/eleccionmaster
+
+ENV PATH=/home/eleccionmaster/.local/bin:$PATH
 
 COPY pyproject.toml uv.lock ./
 
