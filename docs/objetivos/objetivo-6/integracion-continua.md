@@ -1,103 +1,64 @@
 # Elección de los sistemas de integración continua
 
-Los tests de la HU001 se tienen que pasar solos cada vez que se sube un cambio, y el resultado
-se tiene que ver en GitHub junto a ese cambio. Se pasan en dos sistemas distintos:
-
-- Uno pasa los tests dentro de la imagen del proyecto, `claudiaa2112/eleccionmasterandalucia`,
-  que lleva la versión estable de Python.
-- Otro los pasa con la versión de Python que está en desarrollo.
-
-Antes de mirar ningún sistema fijo lo que tiene que cumplir y cómo voy a elegir entre los que
-lo cumplan. Un sistema que no cumpla algún requisito queda fuera y no lo mido.
-
 ## Requisitos
 
-1. **El resultado se publica en GitHub en cada push como *check run***, porque el guion pide
-   usar la Checks API para que el resultado aparezca en GitHub y lo puedan comprobar los tests
-   de la asignatura. Un *status* del commit no usa la Checks API. Lo compruebo en su
-   documentación o, si no lo deja claro, en un commit de un repositorio público que lo use.
-2. **Es gratis para repositorios públicos** sin dar una tarjeta, sin pedirlo a su soporte y sin
-   poner máquinas propias. Lo compruebo en su página de precios.
-3. **Puede hacer al menos uno de los dos trabajos**: ejecutar los pasos dentro de la imagen del
-   proyecto o instalar una versión de Python que todavía está en desarrollo.
+Un sistema se tiene en cuenta si:
+
+1. Publica el resultado en GitHub en cada push con la [Checks API](https://docs.github.com/en/rest/checks/runs), para que lo puedan comprobar los tests de la asignatura.
+2. Es gratis para repositorios públicos, sin dar una tarjeta ni poner máquinas propias.
+3. Puede pasar los tests dentro de la imagen del proyecto o con la versión de Python que se le indique.
 
 ## Criterio de elección
 
-Entre los que cumplen los requisitos elijo el que antes da el resultado, porque hasta que
-aparece en GitHub no sé si el cambio ha roto algo. Primero elijo el sistema que usa la imagen
-del proyecto, porque la versión estable es la que hay que probar siempre, y después, entre los
-demás, el que prueba la versión de desarrollo.
+Entre los que cumplen se elige el que antes da el resultado, desde el push hasta que está en GitHub, porque hasta entonces no se sabe si el cambio ha roto algo.
 
-Si los intervalos de media ± desviación de dos sistemas se solapan, la diferencia puede ser
-casualidad y los considero empatados. En ese caso elijo el de menor desviación, porque tarda
-casi siempre lo mismo y así sé cuándo voy a tener el resultado.
-## Cómo se mide
-
-- Todos los sistemas ejecutan la imagen del proyecto con la carpeta del repositorio montada en
-  `/app/test`, que lanza `poe test`. Así lo único que cambia es el sistema.
-- El tiempo lo saco de GitHub, la misma fuente para todos: la diferencia entre el `started_at`
-  y el `completed_at` de su *check run*.
-- Configuro todos en la rama `medir-ci`, que no se fusiona, y relanzo el mismo commit 10 veces
-  en cada uno, todos seguidos en cada ronda, para que se midan casi en el mismo momento.
-- Con las 10 medidas calculo la media y la desviación típica de la muestra.
+Hay dos trabajos: pasar los tests en la imagen del proyecto, que trae la versión estable, y pasarlos con otras versiones. Primero se elige el sistema de la imagen, después el de la versión de desarrollo y al final el de la mínima. Si los intervalos de media ± desviación de dos sistemas se solapan, se consideran empatados y se elige el de menor desviación, porque tarda casi siempre lo mismo.
 
 ## Sistemas examinados
 
-Cumplen los requisitos y los mido:
+Se han buscado en la categoría [Continuous integration](https://github.com/marketplace?category=continuous-integration&type=apps) de GitHub Marketplace y en [awesome-ci](https://github.com/ligurio/awesome-ci).
 
-- **GitHub Actions**. Publica un *check run* por cada trabajo, como se ve en el
-  [commit de medida](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/ea873ec). Es
-  gratis en repositorios públicos ([facturación](https://docs.github.com/en/billing/concepts/product-billing/github-actions))
-  y puede ejecutar los pasos dentro de una imagen ([contenedores](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container)).
-- **CircleCI**. Por defecto publica un *status*, pero con la app
-  [CircleCI Checks](https://github.com/apps/circleci-checks) publica un *check run*, como se ve
-  en el mismo commit. Su plan gratuito da créditos para repositorios públicos
-  ([créditos](https://circleci.com/docs/guides/plans-pricing/credits/)) y su ejecutor `docker`
-  ejecuta los pasos dentro de la imagen ([ejecutor docker](https://circleci.com/docs/guides/execute/using-docker/)).
+Cumplen los requisitos:
 
-Descartados:
+- [GitHub Actions](https://docs.github.com/en/actions).
+- [CircleCI](https://circleci.com/docs/guides/plans-pricing/credits/), que publica con la Checks API si se instala la app [CircleCI Checks](https://github.com/apps/circleci-checks).
+- [Buildkite](https://buildkite.com/pricing/), que publica con la Checks API si se [indica en su configuración](https://buildkite.com/docs/pipelines/configure/notify).
+- [Codemagic](https://docs.codemagic.io/billing/pricing/), solo para las otras versiones: sus máquinas gratis son macOS y no pueden usar la imagen.
 
-- **Semaphore, AppVeyor y Buildkite**: publican un *status* y no un *check run*, como se ve en
-  [este commit](https://github.com/checkstyle/checkstyle/commit/69d1b09f5747515773dc83fc03ebc4dfb1909702)
-  de un proyecto que usa los tres. No cumplen el requisito 1.
-- **Travis CI**: pide validar una tarjeta incluso para el plan de prueba
-  ([FAQ de facturación](https://docs.travis-ci.com/user/billing-faq/)). No cumple el requisito 2.
-- **Azure Pipelines**: ya no deja crear proyectos públicos, y para usar sus máquinas gratis hay
-  que vincular una suscripción de Azure ([trabajos gratuitos](https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs)).
-  No cumple el requisito 2.
+Se descartan:
+
+- Por el primer requisito, Semaphore y AppVeyor: publican el resultado como *status*, como se ve en commits de proyectos que usan [Semaphore](https://github.com/confluentinc/librdkafka/commit/26b39a8e371301f550625b14a8d9f4f7be4c38f4) y [AppVeyor](https://github.com/hhblaze/DBreeze/commit/9cf5f3aa9cee34edff1664b6f14ff46b6ed04adc).
+- Por el segundo, [Travis CI](https://docs.travis-ci.com/user/billing-faq/) pide una tarjeta, [Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs) una suscripción de Azure y [GitLab CI/CD](https://docs.gitlab.com/ci/ci_cd_for_external_repos/github_integration/) es de pago para un repositorio de GitHub, y [Jenkins](https://www.jenkins.io/doc/book/installing/) necesita una máquina propia.
 
 ## Medidas
 
-Relancé 10 veces el commit
-[`ea873ec`](https://github.com/claudiaa2112/EleccionMasterAndalucia/commit/ea873ec) de la rama
-[`medir-ci`](https://github.com/claudiaa2112/EleccionMasterAndalucia/tree/medir-ci). Las 20
-ejecuciones pasaron los tests. Segundos de cada ronda:
+Los cuatro se han configurado en la rama [`medir-ci`](https://github.com/claudiaa2112/EleccionMasterAndalucia/tree/medir-ci) y se han medido a la vez con 10 push, uno cada 10 minutos. El tiempo va desde el push, que GitHub guarda en la [actividad del repositorio](https://docs.github.com/en/rest/repos/repos#list-repository-activities), hasta que termina el *check run*. El trabajo de las otras versiones se midió con la 3.11 y la 3.16, instaladas con uv en todos, y su tiempo es el de la última en terminar. Todas las ejecuciones pasaron los tests.
 
-- **GitHub Actions**: 11, 12, 14, 11, 10, 13, 12, 13, 10 y 15. Media 12,1 ± 1,7 s.
-- **CircleCI**: 9, 7, 9, 38, 8, 9, 13, 26, 30 y 19. Media 16,8 ± 11,0 s.
+Tests en la imagen del proyecto:
+
+- CircleCI: 11,8 ± 2,3 s
+- GitHub Actions: 17,3 ± 4,7 s
+- Buildkite: 19,0 ± 2,6 s
+
+Tests con otras versiones de Python:
+
+- CircleCI: 12,0 ± 3,6 s
+- GitHub Actions: 16,9 ± 7,4 s
+- Buildkite: 19,4 ± 1,5 s
+- Codemagic: 248,4 ± 174,0 s
 
 ## Elección
 
-Los intervalos se solapan, porque el de GitHub Actions (10,4 a 13,8 s) está dentro del de
-CircleCI (5,8 a 27,8 s), así que están empatados y, según la regla, la imagen iría a GitHub
-Actions, que tiene menor desviación (1,7 s frente a 11,0 s). Pero CircleCI solo puede hacer ese
-trabajo: su forma de configurar Python ([guía de Python](https://circleci.com/docs/guides/getting-started/language-python/))
-usa las imágenes `cimg/python`, que no tienen la versión de desarrollo. Así que:
+CircleCI pasa los tests en la imagen. Es el más rápido, y aunque empata con GitHub Actions, tiene menor desviación.
 
-- **CircleCI pasa los tests dentro de la imagen del proyecto**, con la versión estable.
-- **GitHub Actions los pasa con la versión de desarrollo.**
+Buildkite los pasa con la versión de desarrollo. Entre los que quedan empata con GitHub Actions y tiene menor desviación.
+
+GitHub Actions los pasa con la versión mínima, porque es el más rápido de los que quedan.
 
 ## Versiones de Python
 
-Python no tiene versiones LTS: cada versión recibe correcciones de errores y, después, solo de
-seguridad ([estado de las versiones](https://devguide.python.org/versions/)). Pruebo dos, cada una
-en un solo sistema para no comprobar lo mismo dos veces:
+Python no tiene versiones LTS: cada versión recibe correcciones de errores y, después, solo de seguridad ([estado de las versiones](https://devguide.python.org/versions/)). Los tests se pasan con tres, cada una en un solo sitio:
 
-- **La estable**, en CircleCI con la imagen del proyecto, que parte de `python:alpine` sin fijar
-  la versión. Es también la mínima que pide `pyproject.toml`, porque el proyecto es nuevo y no
-  hay nadie que lo use con versiones anteriores.
-- **La de desarrollo**, en GitHub Actions, para saber con tiempo si cambia algo que use la
-  lógica. La instala [setup-python](https://github.com/actions/setup-python/blob/main/docs/advanced-usage.md)
-  con `allow-prereleases`, que deja usar una versión que todavía no se ha publicado. Cuando
-  pase a ser la estable, se cambia por la siguiente. Su *check run* se llama
-  `version-desarrollo`, así que si falla solo ese, el fallo es de Python y no de la lógica.
+- La mínima, en GitHub Actions. Es la 3.11, la más antigua que todavía recibe parches de seguridad. El workflow la lee de `pyproject.toml` para no escribirla en dos sitios y la instala con [setup-python](https://github.com/actions/setup-python).
+- La estable, en la imagen, que parte de `python:alpine` sin fijar la versión.
+- La de desarrollo, en Buildkite, que la instala con [uv](https://docs.astral.sh/uv/concepts/python-versions/). Cuando pase a ser la estable, se cambia por la siguiente. Su *check run* se llama `version-desarrollo`, así que si falla solo ese, el fallo es de Python y no de la lógica.
