@@ -11,4 +11,4 @@ PYTHONDONTWRITEBYTECODE = "1"
 [tool.poe.tasks]
 install = "uv sync"
 check = "uv run python -c \"import ast, pathlib; [ast.parse(f.read_text(), str(f)) for f in pathlib.Path('master').rglob('*.py')]\""
-test = "uv run python -m unittest discover -s tests"
+test = "python -m unittest discover -s tests"
