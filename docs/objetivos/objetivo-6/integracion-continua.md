@@ -28,7 +28,6 @@ que un cambio de Python rompa la lógica, y por último el de la mínima.
 Si los intervalos de media ± desviación de dos sistemas se solapan, la diferencia puede ser
 casualidad y los considero empatados. En ese caso elijo el de menor desviación, porque tarda
 casi siempre lo mismo y así sé cuándo voy a tener el resultado.
-
 ## Cómo se mide
 
 - Cada sistema hace los trabajos que puede: pasar los tests en la imagen y pasarlos con la 3.11
