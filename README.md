@@ -90,8 +90,9 @@ trae la última versión de Python, uv y poethepoet. Desde la carpeta del proyec
 docker run -t -v `pwd`:/app/test claudiaa2112/eleccionmasterandalucia
 ```
 
-El contenedor ejecuta poe test sobre la carpeta del proyecto, montada en /app/test, sin
-escribir nada en ella ([tests en el contenedor](docs/objetivos/objetivo-5/capturas/tests-contenedor.png),
+El contenedor ejecuta poe test sin pasar por uv, así que lanza directamente python -m
+unittest sobre la carpeta del proyecto, montada en /app/test, sin escribir nada en ella
+([tests en el contenedor](docs/objetivos/objetivo-5/capturas/tests-contenedor.png),
 [ficheros del contenedor](docs/objetivos/objetivo-5/capturas/ficheros-contenedor.png)).
 
 ## Documentación de los objetivos
