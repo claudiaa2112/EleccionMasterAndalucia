@@ -1,0 +1,10 @@
+steps:
+  - label: versión de desarrollo
+    command: |
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      export PATH=$$HOME/.local/bin:$$PATH
+      uv tool install poethepoet
+      UV_PYTHON=3.16 poe test
+    notify:
+      - github_check:
+          name: version-desarrollo

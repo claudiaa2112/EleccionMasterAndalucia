@@ -1,0 +1,14 @@
+version: 2.1
+
+jobs:
+  tests:
+    steps:
+      - checkout
+      - run: poe test
+    docker:
+      - image: claudiaa2112/eleccionmasterandalucia
+
+workflows:
+  tests:
+    jobs:
+      - tests

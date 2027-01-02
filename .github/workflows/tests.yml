@@ -1,0 +1,17 @@
+name: Tests con la versión mínima de Python
+
+on: push
+
+jobs:
+  version-minima:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: minima
+        run: echo "version=$(sed -n 's/^requires-python = ">=\(.*\)"/\1/p' pyproject.toml)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ steps.minima.outputs.version }}
+      - run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - run: uv tool install poethepoet
+      - run: poe test
